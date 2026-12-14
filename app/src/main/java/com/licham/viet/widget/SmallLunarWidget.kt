@@ -6,11 +6,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.ImageProvider
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -29,7 +29,6 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.licham.viet.MainActivity
-import com.licham.viet.R
 import com.licham.viet.data.LunarCalendarEngine
 import com.licham.viet.data.WidgetPrefsReader
 import java.time.DayOfWeek
@@ -42,6 +41,8 @@ class SmallLunarWidget : GlanceAppWidget() {
         val scale = WidgetPrefsReader.read(context).fontScale
 
         // Màu theo ảnh mẫu
+        val creamBg = ColorProvider(Color(0xFFFDF6E7))
+        val headerBg = ColorProvider(Color(0xFFFFF8EB))
         val red = ColorProvider(Color(0xFFB71C1C))      // số ngày
         val darkRed = ColorProvider(Color(0xFFA80000))  // âm lịch, can chi
         val black = ColorProvider(Color(0xFF111111))
@@ -58,7 +59,8 @@ class SmallLunarWidget : GlanceAppWidget() {
             Column(
                 modifier = GlanceModifier
                     .fillMaxSize()
-                    .background(ImageProvider(R.drawable.widget_bg_cream))
+                    .cornerRadius(20.dp)
+                    .background(creamBg)
                     .clickable(actionStartActivity(MainActivity::class.java))
                     .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -68,7 +70,8 @@ class SmallLunarWidget : GlanceAppWidget() {
                 Box(
                     modifier = GlanceModifier
                         .fillMaxWidth()
-                        .background(ImageProvider(R.drawable.widget_header_box))
+                        .cornerRadius(6.dp)
+                        .background(headerBg)
                         .padding(vertical = 3.dp),
                     contentAlignment = Alignment.Center
                 ) {
