@@ -127,7 +127,7 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Top bar month selector + jump to today
+           // Top bar month selector + jump to today
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -153,21 +153,22 @@ fun HomeScreen(
                         )
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         if (selectedDate != LocalDate.now()) {
                             AssistChip(
                                 onClick = { repository.selectedDate = LocalDate.now() },
                                 label = { Text("Hôm nay") }
                             )
                         }
-                        IconButton(onClick = { repository.selectedDate = selectedDate.minusDays(1) }) {
-                            Icon(Icons.Rounded.ChevronLeft, contentDescription = "Ngày trước")
-                        }
-                        IconButton(onClick = { repository.selectedDate = selectedDate.plusDays(1) }) {
-                            Icon(Icons.Rounded.ChevronRight, contentDescription = "Ngày sau")
-                        }
                         IconButton(onClick = { onOpenTool("settings") }) {
-                            Icon(Icons.Rounded.Settings, contentDescription = "Cài đặt", tint = MaterialTheme.colorScheme.primary)
+                            Icon(
+                                Icons.Rounded.Settings,
+                                contentDescription = "Cài đặt",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
                         }
                     }
                 }
@@ -229,10 +230,12 @@ fun HomeScreen(
                                         )
                                     )
                                 )
-                                .padding(20.dp)
+                                .padding(horizontal = 8.dp, vertical = 20.dp)
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 36.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Row(
@@ -288,7 +291,30 @@ fun HomeScreen(
                                     }
                                 }
                             }
+
+                            IconButton(
+                                onClick = { repository.selectedDate = selectedDate.minusDays(1) },
+                                modifier = Modifier.align(Alignment.CenterStart)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.ChevronLeft,
+                                    contentDescription = "Ngày trước",
+                                    tint = Color.White.copy(alpha = 0.9f)
+                                )
+                            }
+
+                            IconButton(
+                                onClick = { repository.selectedDate = selectedDate.plusDays(1) },
+                                modifier = Modifier.align(Alignment.CenterEnd)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.ChevronRight,
+                                    contentDescription = "Ngày sau",
+                                    tint = Color.White.copy(alpha = 0.9f)
+                                )
+                            }
                         }
+
 
                         // Lunar & Can Chi section
                         Column(
