@@ -85,7 +85,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                 Box(
                     modifier = GlanceModifier
                         .fillMaxWidth()
-                        .height(32.dp)
+                        .height(28.dp)
                         .background(ColorProvider(RedBlock)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -93,7 +93,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                         text = monthYearText,
                         style = TextStyle(
                             color = ColorProvider(Color.White),
-                            fontSize = (13f * scale).sp,
+                            fontSize = (10f * scale).sp,
                             fontWeight = FontWeight.Bold
                         ),
                         maxLines = 1
@@ -112,7 +112,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                         text = weekdayText,
                         style = TextStyle(
                             color = ColorProvider(primaryInk),
-                            fontSize = (15.5f * scale).sp,
+                            fontSize = (12f * scale).sp,
                             fontWeight = FontWeight.Bold
                         ),
                         maxLines = 1
@@ -120,7 +120,7 @@ class SmallLunarWidget : GlanceAppWidget() {
 
                     Spacer(GlanceModifier.height(2.dp))
 
-                    // 3. Hàng giữa: Trái là số ngày xanh lớn (14), Phải là BÍNH NGỌ + HOÀNG ĐẠO
+                    // 3. Hàng giữa: Trái là số ngày đỏ lớn (14), Phải là BÍNH NGỌ + HOÀNG ĐẠO
                     Row(
                         modifier = GlanceModifier
                             .fillMaxWidth()
@@ -134,8 +134,8 @@ class SmallLunarWidget : GlanceAppWidget() {
                             Text(
                                 text = solarDayText,
                                 style = TextStyle(
-                                    color = ColorProvider(solarDayColor),
-                                    fontSize = (60f * scale).sp,
+                                    color = ColorProvider(RedBlock),
+                                    fontSize = (68f * scale).sp,
                                     fontWeight = FontWeight.Bold
                                 ),
                                 maxLines = 1
@@ -152,8 +152,8 @@ class SmallLunarWidget : GlanceAppWidget() {
                             Text(
                                 text = yearCanChiText,
                                 style = TextStyle(
-                                    color = ColorProvider(accentRed),
-                                    fontSize = (13f * scale).sp,
+                                    color = ColorProvider(primaryInk),
+                                    fontSize = (10f * scale).sp,
                                     fontWeight = FontWeight.Bold
                                 ),
                                 maxLines = 1
@@ -163,7 +163,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                                 text = daoStatusText,
                                 style = TextStyle(
                                     color = ColorProvider(primaryInk),
-                                    fontSize = (12f * scale).sp,
+                                    fontSize = (10f * scale).sp,
                                     fontWeight = FontWeight.Bold
                                 ),
                                 maxLines = 1
