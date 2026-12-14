@@ -234,8 +234,3 @@ class SmallLunarWidget : GlanceAppWidget() {
 class SmallLunarWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = SmallLunarWidget()
 }
-```[cite: 8, 27]
-
-### Kiểm tra sau khi build và đặt widget 2x2
-* Mở widget 2x2 trên màn hình chính và xác nhận thanh tiêu đề đỏ viền đen hiển thị `THÁNG 12 - 2026`, bên dưới là `THỨ 2`, số ngày lớn màu đỏ ở trái, `ÂM LỊCH` + `06 Tháng 11` ở phải, và đáy là `HOÀNG ĐẠO` + `BÍNH NGỌ`[cite: 6, 8, 27].
-* Nếu máy có DPI cao làm số ngày lớn (`62f * scale`) chạm mép hoặc chữ `06 Tháng 11` bị sát lề phải khi phóng to cỡ chữ widget, chỉnh `62f` về `54f` và `13.5f` về `12f`[cite: 6, 18, 27].
