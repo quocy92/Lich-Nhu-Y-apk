@@ -138,7 +138,7 @@ class SmallLunarWidget : GlanceAppWidget() {
 
                 Spacer(GlanceModifier.height(2.dp))
 
-                // 3. Hàng giữa: Trái là số ngày lớn (14), Phải là ÂM LỊCH + 06 THÁNG 11
+                // 3. Hàng giữa: Trái là số ngày lớn (14), Phải là ÂM LỊCH + 06-T11
                 Row(
                     modifier = GlanceModifier
                         .fillMaxWidth()
