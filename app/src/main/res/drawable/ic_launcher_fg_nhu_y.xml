@@ -10,14 +10,14 @@
         android:name="moon_group"
         android:pivotX="54"
         android:pivotY="54"
-        android:rotation="-45">
+        android:rotation="-30">
 
         <path
             android:fillColor="#FFFFFF"
             android:pathData="
                 M 62.0,21.0
                 A 33.0,33.0 0 1,0 62.0,87.0
-                A 24.0,30.0 0 0,1 62.0,21.0
+                A 18.0,30.0 0 0,1 62.0,21.0
                 Z" />
     </group>
 
