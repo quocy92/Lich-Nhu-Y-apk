@@ -3,16 +3,40 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Outer crisp white frame matching Lịch Như Ý logo -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M28,32c0,-4.4 3.6,-8 8,-8h36c4.4,0 8,3.6 8,8v44c0,4.4 -3.6,8 -8,8H36c-4.4,0 -8,-3.6 -8,-8V32z" />
+        android:pathData="M31,29 L76,30.5 L77,77 L32,76 Z M35.5,33.5 L35.5,72.5 L72.5,72.5 L72.5,34.5 Z" />
+
+    <!-- Inner subtle crimson inset to sharpen the slight geometric tilt -->
     <path
-        android:fillColor="#D4A017"
-        android:pathData="M28,32c0,-4.4 3.6,-8 8,-8h36c4.4,0 8,3.6 8,8v10H28V32z" />
+        android:fillColor="#9B0000"
+        android:pathData="M34.5,33 L73.5,33.5 L73.5,73.5 L34.5,73.5 Z" />
+
+    <!-- Outlined hollow serif letter Y matching the user's logo -->
     <path
-        android:fillColor="#0B6E4F"
-        android:pathData="M54,49a13,13 0 1,0 0,26a10,10 0 1,1 0,-26z" />
-    <path
-        android:fillColor="#D4A017"
-        android:pathData="M62,56l2.2,4.5l4.8,0.7l-3.5,3.4l0.8,4.8L62,67.1l-4.3,2.3l0.8,-4.8l-3.5,-3.4l4.8,-0.7z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="
+            M39.5,38.5
+            L49.5,38.5
+            L54,48
+            L58.5,38.5
+            L68.5,38.5
+            L68.5,40.5
+            L64.5,40.5
+            L56.5,55.5
+            L56.5,67
+            L61,67
+            L61,69.5
+            L47,69.5
+            L47,67
+            L51.5,67
+            L51.5,55.5
+            L43.5,40.5
+            L39.5,40.5
+            Z" />
 </vector>

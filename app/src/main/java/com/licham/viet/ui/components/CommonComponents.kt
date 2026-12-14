@@ -227,14 +227,14 @@ fun MonthlyCalendarGrid(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(
                                     when {
-                                        isSelected -> EmeraldPrimary
+                                        isSelected -> MaterialTheme.colorScheme.primary
                                         isToday -> MaterialTheme.colorScheme.primaryContainer
                                         else -> Color.Transparent
                                     }
                                 )
                                 .border(
                                     width = if (isToday && !isSelected) 1.dp else 0.dp,
-                                    color = if (isToday && !isSelected) EmeraldPrimary else Color.Transparent,
+                                    color = if (isToday && !isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                                     shape = RoundedCornerShape(12.dp)
                                 )
                                 .clickable { onDateSelected(cellDate) }
@@ -305,7 +305,10 @@ fun HeroGradientBanner(
                 .fillMaxWidth()
                 .background(
                     Brush.horizontalGradient(
-                        listOf(EmeraldDark, EmeraldPrimary)
+                        listOf(
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.88f),
+                            MaterialTheme.colorScheme.primary
+                        )
                     )
                 )
                 .padding(18.dp)
@@ -348,7 +351,7 @@ fun HeroGradientBanner(
                 ) {
                     Text(
                         text = "Xem ngay",
-                        color = EmeraldDark,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)

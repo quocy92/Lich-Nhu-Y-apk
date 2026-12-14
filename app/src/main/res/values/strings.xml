@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">Lịch Âm Việt</string>
-    <string name="widget_small_name">Lịch Âm - Ngày Hôm Nay (Nhỏ)</string>
-    <string name="widget_medium_name">Lịch Âm - Lịch Tuần (Vừa)</string>
-    <string name="widget_large_name">Lịch Âm - Lịch Tháng (Lớn)</string>
-    <string name="widget_loading">Đang tải Lịch Âm…</string>
+    <string name="app_name">Lịch Như Ý</string>
+    <string name="widget_small_name">Lịch Như Ý - Ngày Hôm Nay (Nhỏ)</string>
+    <string name="widget_medium_name">Lịch Như Ý - Lịch Tuần (Vừa)</string>
+    <string name="widget_large_name">Lịch Như Ý - Lịch Tháng (Lớn)</string>
+    <string name="widget_loading">Đang tải Lịch Như Ý…</string>
 </resources>

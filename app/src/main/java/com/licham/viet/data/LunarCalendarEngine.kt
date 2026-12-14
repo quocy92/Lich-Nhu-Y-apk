@@ -1,5 +1,6 @@
 package com.licham.viet.data
 
+import java.text.Normalizer
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -89,6 +90,13 @@ data class HolidayItem(
     val solarDate: LocalDate,
     val lunarLabel: String,
     val isLunarHoliday: Boolean
+)
+
+data class TaskEvaluation(
+    val score: Int,
+    val matchedTask: String,
+    val isRecommended: Boolean,
+    val advice: String
 )
 
 /**
@@ -809,5 +817,93 @@ object LunarCalendarEngine {
         val total = (52 + chiScore.first + hanhScore.first).coerceIn(25, 98)
         val summary = "Tuổi ${getYearCanChi(year1)} ($nap1) & ${getYearCanChi(year2)} ($nap2): ${chiScore.second}; ${hanhScore.second}."
         return total to summary
+    }
+
+    private fun normalizeVi(input: String): String {
+        val decomposed = Normalizer.normalize(input.lowercase().trim(), Normalizer.Form.NFD)
+        return decomposed
+            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
+            .replace('đ', 'd')
+    }
+
+    fun evaluateDayForTask(details: DayDetails, rawQuery: String): TaskEvaluation {
+        val q = normalizeVi(rawQuery)
+        if (q.isBlank() || q == "tat ca") {
+            return TaskEvaluation(
+                score = details.score,
+                matchedTask = "Tổng quan ngày",
+                isRecommended = details.isHoangDao || details.score >= 60,
+                advice = if (details.isHoangDao) "Ngày Hoàng Đạo, thuận lợi cho đa số công việc." else details.trucDesc
+            )
+        }
+
+        val lDay = details.lunarDate.day
+        val isTamNuong = lDay in setOf(3, 7, 13, 18, 22, 27)
+        val isNguyetKy = lDay in setOf(5, 14, 23)
+        var taskScore = details.score
+        val taskLabel: String
+        val advice: String
+
+        when {
+            q.contains("cuoi") || q.contains("ket hon") || q.contains("dam ngo") || q.contains("an hoi") -> {
+                taskLabel = "Cưới hỏi / Hỷ sự"
+                if (details.truc in listOf("Trực Thành", "Trực Định", "Trực Mãn", "Trực Khai")) taskScore += 14
+                if (details.truc in listOf("Trực Phá", "Trực Nguy", "Trực Bế")) taskScore -= 18
+                if (isTamNuong || isNguyetKy) taskScore -= 20
+                advice = if (taskScore >= 65) "Cát lợi cho hỷ sự, nạp tài, ăn hỏi (${details.truc})." else "Nên chọn ngày Hoàng Đạo tránh Tam Nương / Nguyệt Kỵ."
+            }
+            q.contains("dong tho") || q.contains("xay") || q.contains("sua nha") || q.contains("nhap trach") || q.contains("don nha") -> {
+                taskLabel = if (q.contains("nhap trach") || q.contains("don")) "Nhập trạch / Về nhà mới" else "Động thổ / Xây dựng"
+                if (details.truc in listOf("Trực Chấp", "Trực Thành", "Trực Khai", "Trực Định")) taskScore += 14
+                if (details.truc in listOf("Trực Kiến", "Trực Phá")) taskScore -= 16
+                if (isNguyetKy) taskScore -= 15
+                advice = if (taskScore >= 65) "Thuận khí trạch cát, thích hợp khởi sự nhà cửa (${details.truc})." else "Tránh khởi công lớn hoặc cần xem thêm giờ Hoàng Đạo."
+            }
+            q.contains("khai truong") || q.contains("mo hang") || q.contains("kinh doanh") || q.contains("ky hop dong") || q.contains("giao dich") -> {
+                taskLabel = if (q.contains("hop dong")) "Ký kết hợp đồng" else "Khai trương / Kinh doanh"
+                if (details.truc in listOf("Trực Thành", "Trực Khai", "Trực Mãn", "Trực Thu")) taskScore += 16
+                if (details.saoGood) taskScore += 8
+                if (details.truc == "Trực Phá" || details.truc == "Trực Bế") taskScore -= 18
+                advice = if (taskScore >= 65) "Tài khí vượng, thuận lợi mở hàng, ký kết (${details.truc}, Sao ${details.sao})." else "Cẩn trọng điều khoản, nên chọn giờ Hoàng Đạo."
+            }
+            q.contains("mua xe") || q.contains("mua nha") || q.contains("mua dat") || q.contains("nhan xe") -> {
+                taskLabel = "Mua tài sản / Xe / Nhà"
+                if (details.truc in listOf("Trực Thành", "Trực Mãn", "Trực Thu", "Trực Khai")) taskScore += 14
+                if (details.isHoangDao) taskScore += 8
+                if (isTamNuong) taskScore -= 16
+                advice = if (taskScore >= 65) "Tốt cho giao nhận tài sản lớn, cầu bình an (${details.truc})." else "Nên tránh ngày xấu hoặc chọn khung giờ Hoàng Đạo."
+            }
+            q.contains("xuat hanh") || q.contains("du lich") || q.contains("di xa") -> {
+                taskLabel = "Xuất hành / Đi xa"
+                if (details.truc in listOf("Trực Kiến", "Trực Khai", "Trực Thành")) taskScore += 14
+                if (isNguyetKy) taskScore -= 16
+                advice = if (taskScore >= 65) "Thượng lộ bình an, dễ gặp quý nhân (${details.gioHoangDao.first().range})." else "Chú ý giờ xuất hành tốt để hanh thông."
+            }
+            q.contains("cat toc") || q.contains("don dep") || q.contains("kham benh") || q.contains("chua benh") -> {
+                taskLabel = if (q.contains("cat toc")) "Cắt tóc / Làm đẹp" else "Chữa bệnh / Dọn dẹp"
+                if (details.truc in listOf("Trực Trừ", "Trực Khai", "Trực Bình")) taskScore += 15
+                if (lDay == 1 || lDay == 15) taskScore -= 15
+                advice = if (lDay == 1 || lDay == 15) "Theo quan niệm dân gian nên tránh cắt tóc ngày Mùng 1 và Rằm." else "Khá thuận lợi (${details.truc})."
+            }
+            q.contains("thi") || q.contains("phong van") || q.contains("xin viec") || q.contains("nhan viec") -> {
+                taskLabel = "Thi cử / Phỏng vấn / Nhận việc"
+                if (details.truc in listOf("Trực Định", "Trực Thành", "Trực Khai")) taskScore += 15
+                if (details.saoGood) taskScore += 8
+                advice = if (taskScore >= 65) "Minh mẫn, tự tin, dễ đạt kết quả cao (${details.truc})." else "Chuẩn bị kỹ và chọn giờ đẹp để tự tin hơn."
+            }
+            else -> {
+                taskLabel = rawQuery.trim().replaceFirstChar { it.uppercase() }
+                if (details.isHoangDao) taskScore += 6
+                advice = if (taskScore >= 65) "Ngày tốt cho \"$taskLabel\" (${details.truc}, Sao ${details.sao})." else "Ngày trung bình cho \"$taskLabel\", nên chọn giờ Hoàng Đạo."
+            }
+        }
+
+        val finalScore = taskScore.coerceIn(20, 98)
+        return TaskEvaluation(
+            score = finalScore,
+            matchedTask = taskLabel,
+            isRecommended = finalScore >= 62,
+            advice = advice
+        )
     }
 }

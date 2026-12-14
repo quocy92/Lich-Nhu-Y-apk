@@ -28,6 +28,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.licham.viet.MainActivity
 import com.licham.viet.data.LunarCalendarEngine
+import com.licham.viet.data.WidgetPrefsReader
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -41,18 +42,28 @@ class LargeMonthWidget : GlanceAppWidget() {
         val totalRows = ((leadingBlanks + daysInMonth + 6) / 7).coerceAtMost(6)
         val dayLabels = listOf("Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "CN")
 
+        val style = WidgetPrefsReader.read(context)
+        val bgColor = Color(style.bgPreset.bgHex)
+        val isDark = style.bgPreset.isDarkSurface
+        val headerColor = Color(style.accentPreset.primaryHex)
+        val mainTextColor = if (isDark) Color.White else Color(0xFF121C18)
+        val subTextColor = if (isDark) Color.White.copy(alpha = 0.72f) else Color(0xFF6B7B74)
+        val todayBgColor = if (isDark) Color.White.copy(alpha = 0.24f) else headerColor
+        val sundayColor = if (isDark) Color(0xFFFFB4A2) else Color(0xFFD94A38)
+        val scale = style.fontScale
+
         provideContent {
             Column(
                 modifier = GlanceModifier
                     .fillMaxSize()
                     .cornerRadius(22.dp)
-                    .background(ColorProvider(Color(0xFFFFFFFF)))
+                    .background(ColorProvider(bgColor))
                     .clickable(actionStartActivity(MainActivity::class.java))
             ) {
                 Box(
                     modifier = GlanceModifier
                         .fillMaxWidth()
-                        .background(ColorProvider(Color(0xFF0B6E4F)))
+                        .background(ColorProvider(headerColor))
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -60,9 +71,10 @@ class LargeMonthWidget : GlanceAppWidget() {
                         text = "Tháng ${today.monthValue} - ${today.year}",
                         style = TextStyle(
                             color = ColorProvider(Color.White),
-                            fontSize = 15.sp,
+                            fontSize = (15f * scale).sp,
                             fontWeight = FontWeight.Bold
-                        )
+                        ),
+                        maxLines = 1
                     )
                 }
 
@@ -80,8 +92,8 @@ class LargeMonthWidget : GlanceAppWidget() {
                                 Text(
                                     text = lbl,
                                     style = TextStyle(
-                                        color = if (idx == 6) ColorProvider(Color(0xFFD94A38)) else ColorProvider(Color(0xFF4F5E57)),
-                                        fontSize = 11.sp,
+                                        color = if (idx == 6) ColorProvider(sundayColor) else ColorProvider(subTextColor),
+                                        fontSize = (11f * scale).sp,
                                         fontWeight = FontWeight.Bold
                                     ),
                                     maxLines = 1
@@ -110,7 +122,7 @@ class LargeMonthWidget : GlanceAppWidget() {
                                             .defaultWeight()
                                             .cornerRadius(8.dp)
                                             .background(
-                                                if (isToday) ColorProvider(Color(0xFF0B6E4F))
+                                                if (isToday) ColorProvider(todayBgColor)
                                                 else ColorProvider(Color.Transparent)
                                             )
                                             .padding(vertical = 3.dp),
@@ -121,10 +133,10 @@ class LargeMonthWidget : GlanceAppWidget() {
                                             style = TextStyle(
                                                 color = when {
                                                     isToday -> ColorProvider(Color.White)
-                                                    c == 6 -> ColorProvider(Color(0xFFD94A38))
-                                                    else -> ColorProvider(Color(0xFF121C18))
+                                                    c == 6 -> ColorProvider(sundayColor)
+                                                    else -> ColorProvider(mainTextColor)
                                                 },
-                                                fontSize = 12.sp,
+                                                fontSize = (12f * scale).sp,
                                                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium
                                             ),
                                             maxLines = 1
@@ -133,11 +145,11 @@ class LargeMonthWidget : GlanceAppWidget() {
                                             text = if (lunar.day == 1) "1/${lunar.month}" else "${lunar.day}",
                                             style = TextStyle(
                                                 color = when {
-                                                    isToday -> ColorProvider(Color(0xFFD7F5E9))
-                                                    lunar.day == 1 || lunar.day == 15 -> ColorProvider(Color(0xFFD94A38))
-                                                    else -> ColorProvider(Color(0xFF6B7B74))
+                                                    isToday -> ColorProvider(Color(0xFFFFEBA8))
+                                                    lunar.day == 1 || lunar.day == 15 -> ColorProvider(sundayColor)
+                                                    else -> ColorProvider(subTextColor)
                                                 },
-                                                fontSize = 9.sp
+                                                fontSize = (9f * scale).sp
                                             ),
                                             maxLines = 1
                                         )

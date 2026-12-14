@@ -15,7 +15,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val repository = remember { AppRepository(applicationContext) }
-            LichAmTheme(themePreference = repository.themePreference) {
+            LichAmTheme(
+                themePreference = repository.themePreference,
+                colorPreset = repository.appColorPreset,
+                bgPreset = repository.appBgPreset,
+                fontScale = repository.appFontScale
+            ) {
                 LichAmApp(repository = repository)
             }
         }

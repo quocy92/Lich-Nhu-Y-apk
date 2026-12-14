@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TipsAndUpdates
@@ -165,6 +166,9 @@ fun HomeScreen(
                         IconButton(onClick = { repository.selectedDate = selectedDate.plusDays(1) }) {
                             Icon(Icons.Rounded.ChevronRight, contentDescription = "Ngày sau")
                         }
+                        IconButton(onClick = { onOpenTool("settings") }) {
+                            Icon(Icons.Rounded.Settings, contentDescription = "Cài đặt", tint = MaterialTheme.colorScheme.primary)
+                        }
                     }
                 }
             }
@@ -219,7 +223,10 @@ fun HomeScreen(
                                 .fillMaxWidth()
                                 .background(
                                     Brush.linearGradient(
-                                        listOf(EmeraldDark, EmeraldPrimary)
+                                        listOf(
+                                            Color(repository.appColorPreset.darkHex),
+                                            Color(repository.appColorPreset.primaryHex)
+                                        )
                                     )
                                 )
                                 .padding(20.dp)
@@ -551,7 +558,7 @@ fun HomeScreen(
                             weekScores.forEach { (date, dInfo) ->
                                 val isSelected = date == selectedDate
                                 val barColor = when {
-                                    isSelected -> EmeraldPrimary
+                                    isSelected -> MaterialTheme.colorScheme.primary
                                     dInfo.score >= 65 -> GoldAccent
                                     else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
                                 }

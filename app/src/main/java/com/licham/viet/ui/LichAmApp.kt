@@ -32,6 +32,7 @@ import com.licham.viet.ui.screens.GoodDaysFinderScreen
 import com.licham.viet.ui.screens.HomeScreen
 import com.licham.viet.ui.screens.LoBanRulerScreen
 import com.licham.viet.ui.screens.ProfileScreen
+import com.licham.viet.ui.screens.SettingsScreen
 import com.licham.viet.ui.screens.UtilitiesScreen
 import java.time.LocalDate
 
@@ -69,6 +70,7 @@ fun LichAmApp(repository: AppRepository) {
             route == "lo_ban" -> navController.navigate("tool/lo_ban")
             route == "compass" -> navController.navigate("tool/compass")
             route == "gieo_que" -> navController.navigate("tool/gieo_que")
+            route == "settings" -> navController.navigate("tool/settings")
             else -> navController.navigate("tool/astro/$route")
         }
     }
@@ -177,6 +179,12 @@ fun LichAmApp(repository: AppRepository) {
             }
             composable("tool/gieo_que") {
                 GieoQueScreen(
+                    repository = repository,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable("tool/settings") {
+                SettingsScreen(
                     repository = repository,
                     onBack = { navController.popBackStack() }
                 )

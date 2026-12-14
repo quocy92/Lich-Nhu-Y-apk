@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.licham.viet.data.AppRepository
 import com.licham.viet.data.LunarCalendarEngine
-import com.licham.viet.data.ThemePreference
 import com.licham.viet.ui.theme.CoralAlert
 import com.licham.viet.ui.theme.EmeraldDark
 import com.licham.viet.ui.theme.EmeraldPrimary
@@ -89,7 +88,14 @@ fun ProfileScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(EmeraldDark, EmeraldPrimary)))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color(repository.appColorPreset.darkHex),
+                                Color(repository.appColorPreset.primaryHex)
+                            )
+                        )
+                    )
                     .padding(horizontal = 18.dp, vertical = 22.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -142,25 +148,10 @@ fun ProfileScreen(
             }
         }
 
-        // Theme selector
+        // Appearance & Widget Settings
         item {
-            Card(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Giao diện hiển thị", style = MaterialTheme.typography.titleMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ThemePreference.entries.forEach { pref ->
-                            FilterChip(
-                                selected = repository.themePreference == pref,
-                                onClick = { repository.updateTheme(pref) },
-                                label = { Text(pref.label, fontSize = 11.sp) }
-                            )
-                        }
-                    }
-                }
+            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                AppearanceAndWidgetSettingsCards(repository = repository)
             }
         }
 

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +29,8 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -250,19 +253,30 @@ fun GoodDaysFinderScreen(
     onOpenDayDetail: (LocalDate) -> Unit,
     onBack: () -> Unit
 ) {
-    val purposes = listOf("Tất cả", "Kết hôn", "Động thổ", "Xuất hành", "Nhập trạch", "Mua nhà", "Mua xe", "Khai trương", "Ký hợp đồng", "Thi cử")
-    var selectedPurpose by remember { mutableStateOf(purposes.find { it.equals(purposeInitial, true) } ?: "Tất cả") }
+    val purposes = listOf(
+        "Tất cả", "Kết hôn", "Động thổ", "Xuất hành", "Nhập trạch",
+        "Mua nhà", "Mua xe", "Khai trương", "Ký hợp đồng", "Thi cử", "Cắt tóc"
+    )
+    var taskQuery by remember {
+        mutableStateOf(if (purposeInitial.equals("Tất cả", true)) "" else purposeInitial)
+    }
+    var onlyGoodDays by remember { mutableStateOf(true) }
     var targetMonth by remember { mutableStateOf(YearMonth.now()) }
 
-    val bestDays = remember(targetMonth, selectedPurpose) {
+    val activeTask = taskQuery.ifBlank { "Tất cả" }
+
+    val evaluatedDays = remember(targetMonth, activeTask, onlyGoodDays) {
         (1..targetMonth.lengthOfMonth()).map { day ->
-            LunarCalendarEngine.getDayDetails(targetMonth.atDay(day))
-        }.filter { it.isHoangDao || it.score >= 60 }
-            .sortedByDescending { it.score }
+            val d = LunarCalendarEngine.getDayDetails(targetMonth.atDay(day))
+            val eval = LunarCalendarEngine.evaluateDayForTask(d, activeTask)
+            d to eval
+        }.filter { (_, eval) ->
+            !onlyGoodDays || eval.isRecommended
+        }.sortedByDescending { (_, eval) -> eval.score }
     }
 
     Scaffold(
-        topBar = { SubScreenTopBar(title = "Xem Ngày Tốt", onBack = onBack) }
+        topBar = { SubScreenTopBar(title = "Xem Ngày Tốt Xấu", onBack = onBack) }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -274,7 +288,7 @@ fun GoodDaysFinderScreen(
         ) {
             item {
                 Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -288,22 +302,63 @@ fun GoodDaysFinderScreen(
                                 Icon(Icons.Rounded.ChevronRight, contentDescription = null)
                             }
                         }
-                        Text("Chọn mục đích: $selectedPurpose", style = MaterialTheme.typography.labelMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            purposes.take(4).forEach { p ->
-                                FilterChip(selected = selectedPurpose == p, onClick = { selectedPurpose = p }, label = { Text(p, fontSize = 11.sp) })
+
+                        OutlinedTextField(
+                            value = taskQuery,
+                            onValueChange = { taskQuery = it },
+                            placeholder = { Text("Nhập việc cần xem (VD: cắt tóc, mua xe, cưới...)") },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                            trailingIcon = {
+                                if (taskQuery.isNotEmpty()) {
+                                    IconButton(onClick = { taskQuery = "" }) {
+                                        Icon(Icons.Rounded.Clear, contentDescription = "Xóa")
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(purposes) { p ->
+                                val isSel = if (p == "Tất cả") taskQuery.isBlank() else taskQuery.equals(p, true)
+                                FilterChip(
+                                    selected = isSel,
+                                    onClick = { taskQuery = if (p == "Tất cả") "" else p },
+                                    label = { Text(p, fontSize = 11.sp) }
+                                )
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            purposes.drop(4).take(4).forEach { p ->
-                                FilterChip(selected = selectedPurpose == p, onClick = { selectedPurpose = p }, label = { Text(p, fontSize = 11.sp) })
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Kết quả: ${evaluatedDays.size} ngày phù hợp",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FilterChip(
+                                    selected = onlyGoodDays,
+                                    onClick = { onlyGoodDays = true },
+                                    label = { Text("Chỉ ngày tốt", fontSize = 11.sp) }
+                                )
+                                FilterChip(
+                                    selected = !onlyGoodDays,
+                                    onClick = { onlyGoodDays = false },
+                                    label = { Text("Cả tháng", fontSize = 11.sp) }
+                                )
                             }
                         }
                     }
                 }
             }
 
-            items(bestDays) { item ->
+            items(evaluatedDays) { (item, eval) ->
                 Card(
                     onClick = { onOpenDayDetail(item.solarDate) },
                     shape = RoundedCornerShape(16.dp),
@@ -316,7 +371,7 @@ fun GoodDaysFinderScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
                                 "${item.weekdayName}, ${item.solarDate.dayOfMonth}/${item.solarDate.monthValue}/${item.solarDate.year}",
                                 style = MaterialTheme.typography.titleMedium
@@ -331,13 +386,23 @@ fun GoodDaysFinderScreen(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Text(
+                                "${eval.matchedTask}: ${eval.advice}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (eval.isRecommended) MaterialTheme.colorScheme.primary else CoralAlert
+                            )
                         }
+                        Spacer(Modifier.width(10.dp))
                         Surface(
-                            color = EmeraldPrimary,
+                            color = when {
+                                eval.score >= 70 -> MaterialTheme.colorScheme.primary
+                                eval.score >= 55 -> GoldAccent
+                                else -> CoralAlert
+                            },
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Text(
-                                "${item.score}%",
+                                "${eval.score}%",
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)

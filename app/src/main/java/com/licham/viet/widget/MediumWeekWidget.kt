@@ -28,6 +28,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.licham.viet.MainActivity
 import com.licham.viet.data.LunarCalendarEngine
+import com.licham.viet.data.WidgetPrefsReader
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
@@ -40,18 +41,27 @@ class MediumWeekWidget : GlanceAppWidget() {
         val weekDays = (0..6).map { monday.plusDays(it.toLong()) }
         val dayLabels = listOf("Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "CN")
 
+        val style = WidgetPrefsReader.read(context)
+        val bgColor = Color(style.bgPreset.bgHex)
+        val isDark = style.bgPreset.isDarkSurface
+        val headerColor = Color(style.accentPreset.primaryHex)
+        val mainTextColor = if (isDark) Color.White else Color(0xFF121C18)
+        val subTextColor = if (isDark) Color.White.copy(alpha = 0.78f) else Color(0xFF5A6862)
+        val todayBgColor = if (isDark) Color.White.copy(alpha = 0.22f) else headerColor
+        val scale = style.fontScale
+
         provideContent {
             Column(
                 modifier = GlanceModifier
                     .fillMaxSize()
                     .cornerRadius(20.dp)
-                    .background(ColorProvider(Color(0xFFFFFFFF)))
+                    .background(ColorProvider(bgColor))
                     .clickable(actionStartActivity(MainActivity::class.java))
             ) {
                 Box(
                     modifier = GlanceModifier
                         .fillMaxWidth()
-                        .background(ColorProvider(Color(0xFF0B6E4F)))
+                        .background(ColorProvider(headerColor))
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -59,9 +69,10 @@ class MediumWeekWidget : GlanceAppWidget() {
                         text = "Tháng ${today.monthValue} - ${today.year}",
                         style = TextStyle(
                             color = ColorProvider(Color.White),
-                            fontSize = 14.sp,
+                            fontSize = (14f * scale).sp,
                             fontWeight = FontWeight.Bold
-                        )
+                        ),
+                        maxLines = 1
                     )
                 }
 
@@ -83,7 +94,7 @@ class MediumWeekWidget : GlanceAppWidget() {
                                     .defaultWeight()
                                     .cornerRadius(10.dp)
                                     .background(
-                                        if (isToday) ColorProvider(Color(0xFF0B6E4F))
+                                        if (isToday) ColorProvider(todayBgColor)
                                         else ColorProvider(Color.Transparent)
                                     )
                                     .padding(vertical = 4.dp),
@@ -94,18 +105,18 @@ class MediumWeekWidget : GlanceAppWidget() {
                                     style = TextStyle(
                                         color = when {
                                             isToday -> ColorProvider(Color.White)
-                                            idx == 6 -> ColorProvider(Color(0xFFD94A38))
-                                            else -> ColorProvider(Color(0xFF5A6862))
+                                            idx == 6 -> ColorProvider(if (isDark) Color(0xFFFFB4A2) else Color(0xFFD94A38))
+                                            else -> ColorProvider(subTextColor)
                                         },
-                                        fontSize = 10.sp
+                                        fontSize = (10f * scale).sp
                                     ),
                                     maxLines = 1
                                 )
                                 Text(
                                     text = "${d.dayOfMonth}",
                                     style = TextStyle(
-                                        color = if (isToday) ColorProvider(Color.White) else ColorProvider(Color(0xFF121C18)),
-                                        fontSize = 14.sp,
+                                        color = if (isToday) ColorProvider(Color.White) else ColorProvider(mainTextColor),
+                                        fontSize = (14f * scale).sp,
                                         fontWeight = FontWeight.Bold
                                     ),
                                     maxLines = 1
@@ -113,8 +124,8 @@ class MediumWeekWidget : GlanceAppWidget() {
                                 Text(
                                     text = if (lDate.day == 1) "1/${lDate.month}" else "${lDate.day}",
                                     style = TextStyle(
-                                        color = if (isToday) ColorProvider(Color(0xFFD7F5E9)) else ColorProvider(Color(0xFF5A6862)),
-                                        fontSize = 10.sp
+                                        color = if (isToday) ColorProvider(Color(0xFFFFEBA8)) else ColorProvider(subTextColor),
+                                        fontSize = (10f * scale).sp
                                     ),
                                     maxLines = 1
                                 )
@@ -126,8 +137,8 @@ class MediumWeekWidget : GlanceAppWidget() {
                     Text(
                         text = "Ngày ${details.dayCanChi} • Tháng ${details.monthCanChi} • Năm ${details.yearCanChi}",
                         style = TextStyle(
-                            color = ColorProvider(Color(0xFF4F5E57)),
-                            fontSize = 10.sp
+                            color = ColorProvider(subTextColor),
+                            fontSize = (10f * scale).sp
                         ),
                         maxLines = 1
                     )

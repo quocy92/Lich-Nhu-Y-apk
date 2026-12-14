@@ -2,6 +2,7 @@ package com.licham.viet.data
 
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -39,9 +40,55 @@ data class UserProfile(
 )
 
 enum class ThemePreference(val label: String) {
-    SYSTEM("Theo hệ thống"),
-    LIGHT("Giao diện Sáng"),
-    DARK("Giao diện Tối")
+    SYSTEM("Hệ thống"),
+    LIGHT("Sáng"),
+    DARK("Tối")
+}
+
+enum class AppColorPreset(val label: String, val primaryHex: Long, val darkHex: Long) {
+    CRIMSON("Đỏ Như Ý", 0xFF9B0000, 0xFF6E0000),
+    EMERALD("Xanh Ngọc", 0xFF0B6E4F, 0xFF084C37),
+    OCEAN("Xanh Dương", 0xFF1B5E91, 0xFF113F63),
+    ROYAL("Tím Hoàng Gia", 0xFF5C3D8E, 0xFF3E2663),
+    AMBER("Vàng Hổ Phách", 0xFFB07814, 0xFF7D540B)
+}
+
+enum class AppBgPreset(val label: String, val colorHex: Long) {
+    DEFAULT("Mặc định", 0xFFF5F7F6),
+    PURE_WHITE("Trắng tinh", 0xFFFFFFFF),
+    PAPER("Kem Giấy Dó", 0xFFFBF6EA),
+    WARM_ROSE("Hồng Nhạt", 0xFFFBF0F0),
+    MINT("Xanh Nhạt", 0xFFEAF5F0)
+}
+
+enum class WidgetBgPreset(val label: String, val bgHex: Long, val isDarkSurface: Boolean) {
+    WHITE("Trắng", 0xFFFFFFFF, false),
+    PAPER("Giấy Dó", 0xFFFDF6E7, false),
+    CRIMSON("Đỏ Như Ý", 0xFF9B0000, true),
+    EMERALD("Xanh Ngọc", 0xFF0B6E4F, true),
+    DARK("Đen Tối", 0xFF161E1B, true)
+}
+
+data class WidgetStyleConfig(
+    val bgPreset: WidgetBgPreset,
+    val accentPreset: AppColorPreset,
+    val fontScale: Float
+)
+
+object WidgetPrefsReader {
+    private const val PREFS_NAME = "lich_am_prefs"
+
+    fun read(context: Context): WidgetStyleConfig {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val bgOrd = prefs.getInt("widget_bg_preset", 0)
+        val accentOrd = prefs.getInt("app_color_preset", 0)
+        val scale = prefs.getFloat("widget_font_scale", 1.0f).coerceIn(0.8f, 1.35f)
+        return WidgetStyleConfig(
+            bgPreset = WidgetBgPreset.entries.getOrElse(bgOrd) { WidgetBgPreset.WHITE },
+            accentPreset = AppColorPreset.entries.getOrElse(accentOrd) { AppColorPreset.CRIMSON },
+            fontScale = scale
+        )
+    }
 }
 
 class AppRepository(context: Context) {
@@ -50,6 +97,19 @@ class AppRepository(context: Context) {
     var selectedDate by mutableStateOf(LocalDate.now())
     var userProfile by mutableStateOf(loadProfile())
     var themePreference by mutableStateOf(loadTheme())
+    var appColorPreset by mutableStateOf(
+        AppColorPreset.entries.getOrElse(prefs.getInt("app_color_preset", 0)) { AppColorPreset.CRIMSON }
+    )
+    var appBgPreset by mutableStateOf(
+        AppBgPreset.entries.getOrElse(prefs.getInt("app_bg_preset", 0)) { AppBgPreset.DEFAULT }
+    )
+    var appFontScale by mutableFloatStateOf(prefs.getFloat("app_font_scale", 1.0f).coerceIn(0.85f, 1.30f))
+
+    var widgetBgPreset by mutableStateOf(
+        WidgetBgPreset.entries.getOrElse(prefs.getInt("widget_bg_preset", 0)) { WidgetBgPreset.WHITE }
+    )
+    var widgetFontScale by mutableFloatStateOf(prefs.getFloat("widget_font_scale", 1.0f).coerceIn(0.85f, 1.30f))
+
     var gieoQueStreak by mutableStateOf(prefs.getInt("gieo_que_streak", 1))
     var lastQueResult by mutableStateOf<String?>(prefs.getString("last_que_result", null))
 
@@ -89,6 +149,33 @@ class AppRepository(context: Context) {
     fun updateTheme(pref: ThemePreference) {
         themePreference = pref
         prefs.edit().putInt("theme_pref", pref.ordinal).apply()
+    }
+
+    fun updateAppColorPreset(preset: AppColorPreset) {
+        appColorPreset = preset
+        prefs.edit().putInt("app_color_preset", preset.ordinal).apply()
+    }
+
+    fun updateAppBgPreset(preset: AppBgPreset) {
+        appBgPreset = preset
+        prefs.edit().putInt("app_bg_preset", preset.ordinal).apply()
+    }
+
+    fun updateAppFontScale(scale: Float) {
+        val clamped = scale.coerceIn(0.85f, 1.30f)
+        appFontScale = clamped
+        prefs.edit().putFloat("app_font_scale", clamped).apply()
+    }
+
+    fun updateWidgetBgPreset(preset: WidgetBgPreset) {
+        widgetBgPreset = preset
+        prefs.edit().putInt("widget_bg_preset", preset.ordinal).apply()
+    }
+
+    fun updateWidgetFontScale(scale: Float) {
+        val clamped = scale.coerceIn(0.85f, 1.30f)
+        widgetFontScale = clamped
+        prefs.edit().putFloat("widget_font_scale", clamped).apply()
     }
 
     private fun loadInitialData() {
@@ -238,6 +325,12 @@ class AppRepository(context: Context) {
         familyMembers.clear()
         savedDates.clear()
         userProfile = UserProfile("Người Dùng Việt", LocalDate.of(1992, 7, 18), true)
+        appColorPreset = AppColorPreset.CRIMSON
+        appBgPreset = AppBgPreset.DEFAULT
+        appFontScale = 1.0f
+        widgetBgPreset = WidgetBgPreset.WHITE
+        widgetFontScale = 1.0f
+        themePreference = ThemePreference.SYSTEM
         gieoQueStreak = 0
         lastQueResult = null
     }
