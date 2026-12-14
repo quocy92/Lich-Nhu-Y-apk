@@ -182,7 +182,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Âm Lịch",
+                            text = "ÂL",
                             style = TextStyle(
                                 color = ColorProvider(primaryInk),
                                 fontSize = (13.5f * scale).sp,
