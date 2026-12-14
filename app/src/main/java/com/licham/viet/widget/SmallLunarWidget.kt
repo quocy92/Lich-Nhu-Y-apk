@@ -39,6 +39,7 @@ import java.util.Locale
 
 private val SheetWhite = Color(0xFFFFFFFF)
 private val RedBlock = Color(0xFFB81D13)
+private val HeaderRed = Color(0xFF9E0B00)
 private val InkDark = Color(0xFF111111)
 
 class SmallLunarWidget : GlanceAppWidget() {
@@ -60,8 +61,10 @@ class SmallLunarWidget : GlanceAppWidget() {
             today.year
         )
         val weekdayText = details.weekdayName.uppercase(Locale("vi", "VN"))
-        val solarDayText = String.format(Locale.getDefault(), "%02d", today.dayOfMonth).let {
-            if (today.dayOfMonth < 10) today.dayOfMonth.toString() else it
+        val solarDayText = if (today.dayOfMonth < 10) {
+            today.dayOfMonth.toString()
+        } else {
+            String.format(Locale.getDefault(), "%02d", today.dayOfMonth)
         }
         val lunarMonthDayText = String.format(
             Locale.getDefault(),
@@ -69,6 +72,7 @@ class SmallLunarWidget : GlanceAppWidget() {
             details.lunarDate.day,
             details.lunarDate.month
         )
+        val daoStatusText = if (details.isHoangDao) "HOÀNG ĐẠO" else "HẮC ĐẠO"
         val yearCanChiText = details.yearCanChi.uppercase(Locale("vi", "VN"))
 
         provideContent {
@@ -82,15 +86,16 @@ class SmallLunarWidget : GlanceAppWidget() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                // 1. Thanh tiêu đề đỏ chữ trắng: THÁNG 12 - 2026
                 Box(
                     modifier = GlanceModifier
                         .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = 2.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     if (!useCustomBg) {
                         Image(
-                            provider = ImageProvider(R.drawable.bg_widget_2x2_header),
+                            provider = ImageProvider(R.drawable.bg_widget_2x2_red_header),
                             contentDescription = null,
                             contentScale = ContentScale.FillBounds,
                             modifier = GlanceModifier
@@ -103,14 +108,14 @@ class SmallLunarWidget : GlanceAppWidget() {
                                 .fillMaxWidth()
                                 .height(28.dp)
                                 .cornerRadius(6.dp)
-                                .background(ColorProvider(Color.White.copy(alpha = 0.14f)))
+                                .background(ColorProvider(HeaderRed))
                         ) {}
                     }
                     Text(
                         text = monthYearText,
                         modifier = GlanceModifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         style = TextStyle(
-                            color = ColorProvider(primaryInk),
+                            color = ColorProvider(Color.White),
                             fontSize = (12.5f * scale).sp,
                             fontWeight = FontWeight.Bold
                         ),
@@ -120,6 +125,7 @@ class SmallLunarWidget : GlanceAppWidget() {
 
                 Spacer(GlanceModifier.height(4.dp))
 
+                // 2. Thứ trong tuần căn giữa: THỨ 2
                 Text(
                     text = weekdayText,
                     style = TextStyle(
@@ -130,53 +136,100 @@ class SmallLunarWidget : GlanceAppWidget() {
                     maxLines = 1
                 )
 
-                Text(
-                    text = solarDayText,
-                    style = TextStyle(
-                        color = ColorProvider(accentRed),
-                        fontSize = (58f * scale).sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    maxLines = 1
-                )
-
-                Row(
-                    modifier = GlanceModifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "ÂM LỊCH",
-                        style = TextStyle(
-                            color = ColorProvider(primaryInk),
-                            fontSize = (12.5f * scale).sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        maxLines = 1
-                    )
-                    Spacer(GlanceModifier.width(6.dp))
-                    Text(
-                        text = lunarMonthDayText,
-                        style = TextStyle(
-                            color = ColorProvider(accentRed),
-                            fontSize = (15.5f * scale).sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        maxLines = 1
-                    )
-                }
-
                 Spacer(GlanceModifier.height(2.dp))
 
-                Text(
-                    text = yearCanChiText,
-                    style = TextStyle(
-                        color = ColorProvider(accentRed),
-                        fontSize = (12.5f * scale).sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    maxLines = 1
-                )
+                // 3. Hàng giữa: Trái là số ngày lớn (14), Phải là ÂM LỊCH + 06 THÁNG 11
+                Row(
+                    modifier = GlanceModifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = GlanceModifier.defaultWeight(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = solarDayText,
+                            style = TextStyle(
+                                color = ColorProvider(accentRed),
+                                fontSize = (54f * scale).sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            maxLines = 1
+                        )
+                    }
+
+                    Spacer(GlanceModifier.width(4.dp))
+
+                    Column(
+                        modifier = GlanceModifier.defaultWeight(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "ÂM LỊCH",
+                            style = TextStyle(
+                                color = ColorProvider(primaryInk),
+                                fontSize = (12f * scale).sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            maxLines = 1
+                        )
+                        Spacer(GlanceModifier.height(2.dp))
+                        Text(
+                            text = lunarMonthDayText,
+                            style = TextStyle(
+                                color = ColorProvider(accentRed),
+                                fontSize = (13.5f * scale).sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                Spacer(GlanceModifier.height(4.dp))
+
+                // 4. Hàng đáy: Trái là HOÀNG ĐẠO / HẮC ĐẠO, Phải là Can Chi năm (BÍNH NGỌ)
+                Row(
+                    modifier = GlanceModifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = GlanceModifier.defaultWeight(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = daoStatusText,
+                            style = TextStyle(
+                                color = ColorProvider(primaryInk),
+                                fontSize = (11.5f * scale).sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            maxLines = 1
+                        )
+                    }
+
+                    Spacer(GlanceModifier.width(4.dp))
+
+                    Box(
+                        modifier = GlanceModifier.defaultWeight(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = yearCanChiText,
+                            style = TextStyle(
+                                color = ColorProvider(primaryInk),
+                                fontSize = (11.5f * scale).sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            maxLines = 1
+                        )
+                    }
+                }
             }
         }
     }
