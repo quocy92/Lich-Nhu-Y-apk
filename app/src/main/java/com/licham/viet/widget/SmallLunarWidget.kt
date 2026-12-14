@@ -38,6 +38,7 @@ import java.time.LocalDate
 import java.util.Locale
 
 private val SheetWhite = Color(0xFFFFFFFF)
+private val DayBlue = Color(0xFF0B3B8C)
 private val RedBlock = Color(0xFFB81D13)
 private val HeaderRed = Color(0xFF9E0B00)
 private val InkDark = Color(0xFF111111)
@@ -52,6 +53,7 @@ class SmallLunarWidget : GlanceAppWidget() {
         val useCustomBg = style.bgPreset.isDarkSurface
         val outerBg = if (useCustomBg) Color(style.bgPreset.bgHex) else SheetWhite
         val primaryInk = if (useCustomBg) Color.White else InkDark
+        val solarDayColor = if (useCustomBg) Color(0xFF7EB6FF) else DayBlue
         val accentRed = if (useCustomBg) Color(0xFFFF6B5B) else RedBlock
 
         val monthYearText = String.format(
@@ -66,13 +68,13 @@ class SmallLunarWidget : GlanceAppWidget() {
         } else {
             String.format(Locale.getDefault(), "%02d", today.dayOfMonth)
         }
+        val daoStatusText = if (details.isHoangDao) "HOÀNG ĐẠO" else "HẮC ĐẠO"
         val lunarMonthDayText = String.format(
             Locale.getDefault(),
             "%02d Tháng %02d",
             details.lunarDate.day,
             details.lunarDate.month
         )
-        val daoStatusText = if (details.isHoangDao) "HOÀNG ĐẠO" else "HẮC ĐẠO"
         val yearCanChiText = details.yearCanChi.uppercase(Locale("vi", "VN"))
 
         provideContent {
@@ -134,57 +136,25 @@ class SmallLunarWidget : GlanceAppWidget() {
                     maxLines = 1
                 )
 
-                Spacer(GlanceModifier.height(2.dp))
+                Text(
+                    text = solarDayText,
+                    style = TextStyle(
+                        color = ColorProvider(solarDayColor),
+                        fontSize = (62f * scale).sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
 
-                Row(
-                    modifier = GlanceModifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = GlanceModifier.defaultWeight(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = solarDayText,
-                            style = TextStyle(
-                                color = ColorProvider(accentRed),
-                                fontSize = (62f * scale).sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            maxLines = 1
-                        )
-                    }
-
-                    Spacer(GlanceModifier.width(4.dp))
-
-                    Column(
-                        modifier = GlanceModifier.defaultWeight(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "ÂM LỊCH",
-                            style = TextStyle(
-                                color = ColorProvider(primaryInk),
-                                fontSize = (12.5f * scale).sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            maxLines = 1
-                        )
-                        Spacer(GlanceModifier.height(2.dp))
-                        Text(
-                            text = lunarMonthDayText,
-                            style = TextStyle(
-                                color = ColorProvider(accentRed),
-                                fontSize = (13.5f * scale).sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            maxLines = 1
-                        )
-                    }
-                }
+                Text(
+                    text = daoStatusText,
+                    style = TextStyle(
+                        color = ColorProvider(primaryInk),
+                        fontSize = (12.5f * scale).sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
 
                 Spacer(GlanceModifier.height(4.dp))
 
@@ -192,34 +162,39 @@ class SmallLunarWidget : GlanceAppWidget() {
                     modifier = GlanceModifier
                         .fillMaxWidth()
                         .padding(horizontal = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = GlanceModifier.defaultWeight(),
-                        contentAlignment = Alignment.Center
+                    Text(
+                        text = "Âm Lịch",
+                        style = TextStyle(
+                            color = ColorProvider(primaryInk),
+                            fontSize = (14f * scale).sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        maxLines = 1
+                    )
+
+                    Spacer(GlanceModifier.width(8.dp))
+
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = daoStatusText,
+                            text = lunarMonthDayText,
                             style = TextStyle(
-                                color = ColorProvider(primaryInk),
-                                fontSize = (12f * scale).sp,
+                                color = ColorProvider(accentRed),
+                                fontSize = (15f * scale).sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             maxLines = 1
                         )
-                    }
-
-                    Spacer(GlanceModifier.width(4.dp))
-
-                    Box(
-                        modifier = GlanceModifier.defaultWeight(),
-                        contentAlignment = Alignment.Center
-                    ) {
                         Text(
                             text = yearCanChiText,
                             style = TextStyle(
-                                color = ColorProvider(primaryInk),
-                                fontSize = (12f * scale).sp,
+                                color = ColorProvider(accentRed),
+                                fontSize = (11.5f * scale).sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             maxLines = 1
