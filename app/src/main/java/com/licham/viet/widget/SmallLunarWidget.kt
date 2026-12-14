@@ -135,7 +135,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                                 text = solarDayText,
                                 style = TextStyle(
                                     color = ColorProvider(RedBlock),
-                                    fontSize = (68f * scale).sp,
+                                    fontSize = (62f * scale).sp,
                                     fontWeight = FontWeight.Bold
                                 ),
                                 maxLines = 1
