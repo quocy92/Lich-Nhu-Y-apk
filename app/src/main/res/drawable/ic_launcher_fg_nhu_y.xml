@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Khung viền trắng hơi xoay nhẹ -->
+    <path
+        android:pathData="
+            M22.5,21.5 L86.5,23.5 L85.5,86.5 L21.5,84.5 Z
+            M26.2,25.3 L25.3,80.7 L81.7,82.7 L82.6,27.3 Z"
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd" />
+
+    <!-- Chữ Y trắng nét có chân lớn ở giữa -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="
+            M34.0,31.0 L44.5,31.0 L54.0,49.5 L63.5,31.0 L74.0,31.0
+            L74.0,33.6 L69.2,34.8 L58.2,54.0 L58.2,67.5 L64.2,68.7
+            L64.2,71.2 L43.8,71.2 L43.8,68.7 L49.8,67.5 L49.8,54.0
+            L38.8,34.8 L34.0,33.6 Z" />
+
+    <!-- Dòng chữ LỊCH NHƯ Ý màu trắng phía dưới -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="0.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="
+            M29.5,76.0 L29.5,81.4 L32.6,81.4
+            M35.5,76.0 L35.5,81.4
+            M35.5,74.6 L35.5,75.0
+            M35.5,82.8 L35.5,83.3
+            M41.8,77.0 A2.7,2.7 0 1,0 41.8,80.5
+            M45.4,76.0 L45.4,81.4 M48.9,76.0 L48.9,81.4 M45.4,78.7 L48.9,78.7
+
+            M55.0,81.4 L55.0,76.0 L58.5,81.4 L58.5,76.0
+            M61.8,76.0 L61.8,79.6 A1.7,1.7 0 0,0 65.2,79.6 L65.2,76.0
+            M68.4,81.4 L68.4,76.0 L70.6,76.0 A1.5,1.5 0 0,1 70.6,79.0 L68.4,79.0 L71.1,81.4
+            M71.7,76.3 L72.6,75.4
+
+            M76.0,76.0 L77.7,78.8 L79.4,76.0 M77.7,78.8 L77.7,81.4
+            M78.0,75.4 L79.1,74.4
+        " />
+</vector>
