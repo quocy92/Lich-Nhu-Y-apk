@@ -142,7 +142,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                             )
                         }
 
-                        Spacer(GlanceModifier.width(4.dp))
+                        Spacer(GlanceModifier.width(0.dp))
 
                         Column(
                             modifier = GlanceModifier.defaultWeight(),
