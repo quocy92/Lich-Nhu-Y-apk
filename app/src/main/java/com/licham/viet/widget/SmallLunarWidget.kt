@@ -6,6 +6,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -16,6 +18,7 @@ import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
@@ -23,63 +26,140 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
-import androidx.glance.text.FontFamily
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.licham.viet.MainActivity
+import com.licham.viet.R
 import com.licham.viet.data.LunarCalendarEngine
 import com.licham.viet.data.WidgetPrefsReader
-import java.time.DayOfWeek
 import java.time.LocalDate
+import java.util.Locale
+
+private val SheetWhite = Color(0xFFFFFFFF)
+private val RedBlock = Color(0xFFB81D13)
+private val InkDark = Color(0xFF111111)
 
 class SmallLunarWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val today = LocalDate.now()
         val details = LunarCalendarEngine.getDayDetails(today)
-        val scale = WidgetPrefsReader.read(context).fontScale
+        val style = WidgetPrefsReader.read(context)
+        val scale = style.fontScale
 
-        // Màu theo ảnh mẫu
-        val creamBg = ColorProvider(Color(0xFFFDF6E7))
-        val headerBg = ColorProvider(Color(0xFFFFF8EB))
-        val red = ColorProvider(Color(0xFFB71C1C))      // số ngày
-        val darkRed = ColorProvider(Color(0xFFA80000))  // âm lịch, can chi
-        val black = ColorProvider(Color(0xFF111111))
+        val useCustomBg = style.bgPreset.isDarkSurface
+        val outerBg = if (useCustomBg) Color(style.bgPreset.bgHex) else SheetWhite
+        val primaryInk = if (useCustomBg) Color.White else InkDark
+        val accentRed = if (useCustomBg) Color(0xFFFF6B5B) else RedBlock
 
-        val headerText = "THÁNG ${today.monthValue} - ${today.year}"
-        val weekdayText =
-            if (today.dayOfWeek == DayOfWeek.SUNDAY) "CHỦ NHẬT"
-            else "THỨ ${today.dayOfWeek.value + 1}"
-        val lunarDay = details.lunarDate.day.toString().padStart(2, '0')
-        val lunarText = "$lunarDay THÁNG ${details.lunarDate.month}"
-        val canChiText = details.yearCanChi.uppercase()
+        val monthYearText = String.format(
+            Locale.getDefault(),
+            "THÁNG %02d - %d",
+            today.monthValue,
+            today.year
+        )
+        val weekdayText = details.weekdayName.uppercase(Locale("vi", "VN"))
+        val solarDayText = String.format(Locale.getDefault(), "%02d", today.dayOfMonth).let {
+            if (today.dayOfMonth < 10) today.dayOfMonth.toString() else it
+        }
+        val lunarMonthDayText = String.format(
+            Locale.getDefault(),
+            "%02d THÁNG %02d",
+            details.lunarDate.day,
+            details.lunarDate.month
+        )
+        val yearCanChiText = details.yearCanChi.uppercase(Locale("vi", "VN"))
 
         provideContent {
             Column(
                 modifier = GlanceModifier
                     .fillMaxSize()
-                    .cornerRadius(20.dp)
-                    .background(creamBg)
+                    .cornerRadius(16.dp)
+                    .background(ColorProvider(outerBg))
                     .clickable(actionStartActivity(MainActivity::class.java))
-                    .padding(8.dp),
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Khung "THÁNG 12 - 2026"
                 Box(
                     modifier = GlanceModifier
                         .fillMaxWidth()
-                        .cornerRadius(6.dp)
-                        .background(headerBg)
-                        .padding(vertical = 3.dp),
+                        .padding(horizontal = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
+                    if (!useCustomBg) {
+                        Image(
+                            provider = ImageProvider(R.drawable.bg_widget_2x2_header),
+                            contentDescription = null,
+                            contentScale = ContentScale.FillBounds,
+                            modifier = GlanceModifier
+                                .fillMaxWidth()
+                                .height(28.dp)
+                        )
+                    } else {
+                        Box(
+                            modifier = GlanceModifier
+                                .fillMaxWidth()
+                                .height(28.dp)
+                                .cornerRadius(6.dp)
+                                .background(ColorProvider(Color.White.copy(alpha = 0.14f)))
+                        ) {}
+                    }
                     Text(
-                        text = headerText,
+                        text = monthYearText,
+                        modifier = GlanceModifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         style = TextStyle(
-                            color = black,
-                            fontSize = (9f * scale).sp,
+                            color = ColorProvider(primaryInk),
+                            fontSize = (12.5f * scale).sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        maxLines = 1
+                    )
+                }
+
+                Spacer(GlanceModifier.height(4.dp))
+
+                Text(
+                    text = weekdayText,
+                    style = TextStyle(
+                        color = ColorProvider(primaryInk),
+                        fontSize = (15f * scale).sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
+
+                Text(
+                    text = solarDayText,
+                    style = TextStyle(
+                        color = ColorProvider(accentRed),
+                        fontSize = (58f * scale).sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    maxLines = 1
+                )
+
+                Row(
+                    modifier = GlanceModifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "ÂM LỊCH",
+                        style = TextStyle(
+                            color = ColorProvider(primaryInk),
+                            fontSize = (12.5f * scale).sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        maxLines = 1
+                    )
+                    Spacer(GlanceModifier.width(6.dp))
+                    Text(
+                        text = lunarMonthDayText,
+                        style = TextStyle(
+                            color = ColorProvider(accentRed),
+                            fontSize = (15.5f * scale).sp,
                             fontWeight = FontWeight.Bold
                         ),
                         maxLines = 1
@@ -88,62 +168,12 @@ class SmallLunarWidget : GlanceAppWidget() {
 
                 Spacer(GlanceModifier.height(2.dp))
 
-                // THỨ 2
                 Text(
-                    text = weekdayText,
+                    text = yearCanChiText,
                     style = TextStyle(
-                        color = black,
-                        fontSize = (13f * scale).sp,
-                        fontWeight = FontWeight.Medium
-                    ),
-                    maxLines = 1
-                )
-
-                // Số ngày lớn màu đỏ
-                Text(
-                    text = "${today.dayOfMonth}",
-                    style = TextStyle(
-                        color = red,
-                        fontSize = (50f * scale).sp,
+                        color = ColorProvider(accentRed),
+                        fontSize = (12.5f * scale).sp,
                         fontWeight = FontWeight.Bold
-                    ),
-                    maxLines = 1
-                )
-
-                // ÂM LỊCH  06 THÁNG 11
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "ÂM LỊCH",
-                        style = TextStyle(
-                            color = black,
-                            fontSize = (9f * scale).sp,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        maxLines = 1
-                    )
-                    Spacer(GlanceModifier.width(4.dp))
-                    Text(
-                        text = lunarText,
-                        style = TextStyle(
-                            color = darkRed,
-                            fontSize = (12f * scale).sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif
-                        ),
-                        maxLines = 1
-                    )
-                }
-
-                Spacer(GlanceModifier.height(1.dp))
-
-                // BÍNH NGỌ
-                Text(
-                    text = canChiText,
-                    style = TextStyle(
-                        color = darkRed,
-                        fontSize = (10f * scale).sp,
-                        fontWeight = FontWeight.Medium,
-                        fontFamily = FontFamily.Serif
                     ),
                     maxLines = 1
                 )
