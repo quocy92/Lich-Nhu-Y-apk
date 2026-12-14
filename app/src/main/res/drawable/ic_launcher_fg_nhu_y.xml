@@ -5,16 +5,23 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Chỉ 1 vầng trăng lưỡi liềm trắng duy nhất -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="
-            M 62.0,26.0
-            A 28.0,28.0 0 1,0 62.0,82.0
-            A 21.0,25.0 0 0,1 62.0,26.0
-            Z" />
+    <!-- Nhóm mặt trăng nghiêng 45 độ quanh tâm (54, 54) -->
+    <group
+        android:name="moon_group"
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-45">
 
-    <!-- 1 ngôi sao 4 cánh nhỏ góc trên phải -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="
+                M 62.0,21.0
+                A 33.0,33.0 0 1,0 62.0,87.0
+                A 24.0,30.0 0 0,1 62.0,21.0
+                Z" />
+    </group>
+
+    <!-- Ngôi sao 4 cánh nhỏ góc trên phải -->
     <path
         android:fillColor="#FFFFFF"
         android:pathData="
