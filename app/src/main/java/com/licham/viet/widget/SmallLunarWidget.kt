@@ -68,7 +68,7 @@ class SmallLunarWidget : GlanceAppWidget() {
         }
         val lunarMonthDayText = String.format(
             Locale.getDefault(),
-            "%02d THÁNG %02d",
+            "%02d Tháng %02d",
             details.lunarDate.day,
             details.lunarDate.month
         )
@@ -86,7 +86,6 @@ class SmallLunarWidget : GlanceAppWidget() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // 1. Thanh tiêu đề đỏ chữ trắng: THÁNG 12 - 2026
                 Box(
                     modifier = GlanceModifier
                         .fillMaxWidth()
@@ -125,12 +124,11 @@ class SmallLunarWidget : GlanceAppWidget() {
 
                 Spacer(GlanceModifier.height(4.dp))
 
-                // 2. Thứ trong tuần căn giữa: THỨ 2
                 Text(
                     text = weekdayText,
                     style = TextStyle(
                         color = ColorProvider(primaryInk),
-                        fontSize = (15f * scale).sp,
+                        fontSize = (15.5f * scale).sp,
                         fontWeight = FontWeight.Bold
                     ),
                     maxLines = 1
@@ -138,7 +136,6 @@ class SmallLunarWidget : GlanceAppWidget() {
 
                 Spacer(GlanceModifier.height(2.dp))
 
-                // 3. Hàng giữa: Trái là số ngày lớn (14), Phải là ÂM LỊCH + 06-T11
                 Row(
                     modifier = GlanceModifier
                         .fillMaxWidth()
@@ -153,7 +150,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                             text = solarDayText,
                             style = TextStyle(
                                 color = ColorProvider(accentRed),
-                                fontSize = (54f * scale).sp,
+                                fontSize = (62f * scale).sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             maxLines = 1
@@ -171,7 +168,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                             text = "ÂM LỊCH",
                             style = TextStyle(
                                 color = ColorProvider(primaryInk),
-                                fontSize = (12f * scale).sp,
+                                fontSize = (12.5f * scale).sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             maxLines = 1
@@ -191,7 +188,6 @@ class SmallLunarWidget : GlanceAppWidget() {
 
                 Spacer(GlanceModifier.height(4.dp))
 
-                // 4. Hàng đáy: Trái là HOÀNG ĐẠO / HẮC ĐẠO, Phải là Can Chi năm (BÍNH NGỌ)
                 Row(
                     modifier = GlanceModifier
                         .fillMaxWidth()
@@ -206,7 +202,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                             text = daoStatusText,
                             style = TextStyle(
                                 color = ColorProvider(primaryInk),
-                                fontSize = (11.5f * scale).sp,
+                                fontSize = (12f * scale).sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             maxLines = 1
@@ -223,7 +219,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                             text = yearCanChiText,
                             style = TextStyle(
                                 color = ColorProvider(primaryInk),
-                                fontSize = (11.5f * scale).sp,
+                                fontSize = (12f * scale).sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             maxLines = 1
@@ -238,3 +234,8 @@ class SmallLunarWidget : GlanceAppWidget() {
 class SmallLunarWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = SmallLunarWidget()
 }
+```[cite: 8, 27]
+
+### Kiểm tra sau khi build và đặt widget 2x2
+* Mở widget 2x2 trên màn hình chính và xác nhận thanh tiêu đề đỏ viền đen hiển thị `THÁNG 12 - 2026`, bên dưới là `THỨ 2`, số ngày lớn màu đỏ ở trái, `ÂM LỊCH` + `06 Tháng 11` ở phải, và đáy là `HOÀNG ĐẠO` + `BÍNH NGỌ`[cite: 6, 8, 27].
+* Nếu máy có DPI cao làm số ngày lớn (`62f * scale`) chạm mép hoặc chữ `06 Tháng 11` bị sát lề phải khi phóng to cỡ chữ widget, chỉnh `62f` về `54f` và `13.5f` về `12f`[cite: 6, 18, 27].
