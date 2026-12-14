@@ -498,7 +498,7 @@ fun HomeScreen(
                 )
             }
 
-            // Thay Lao Dai Interactive Q&A
+            // Thiên Cơ Tử Interactive Q&A
             item {
                 Card(
                     shape = RoundedCornerShape(20.dp),
@@ -524,7 +524,7 @@ fun HomeScreen(
                             }
                             Spacer(Modifier.width(12.dp))
                             Column {
-                                Text("THẦY LÃO ĐẠI", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                                Text("Thiên Cơ Tử", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                                 Text(
                                     "Xin chào ${profile.name}! Cần xem ngày đẹp, màu hợp hay hướng tốt hôm nay?",
                                     style = MaterialTheme.typography.bodyMedium,
