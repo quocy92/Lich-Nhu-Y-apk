@@ -93,65 +93,85 @@ fun DayDetailScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Day Navigation Strip
+            // Day Navigation: mũi tên nằm hai bên ô Dương lịch / Âm lịch, sát mép thẻ
             item {
                 Card(
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                    Column(modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 14.dp, bottom = 12.dp)) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            IconButton(onClick = { date = date.minusDays(1) }) {
-                                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Ngày trước")
-                            }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(details.weekdayName, style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    "Dương lịch ${date.dayOfMonth}/${date.monthValue}/${date.year}  •  Âm lịch ${details.lunarDate.day}/${details.lunarDate.month}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            IconButton(onClick = { date = date.plusDays(1) }) {
-                                Icon(Icons.Rounded.ChevronRight, contentDescription = "Ngày sau")
-                            }
+                            Text(details.weekdayName, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Dương lịch ${date.dayOfMonth}/${date.monthValue}/${date.year}  •  Âm lịch ${details.lunarDate.day}/${details.lunarDate.month}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                         Spacer(Modifier.height(10.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier.weight(1f)
+                            IconButton(
+                                onClick = { date = date.minusDays(1) },
+                                modifier = Modifier.size(34.dp)
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(14.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                                Icon(
+                                    Icons.Rounded.ChevronLeft,
+                                    contentDescription = "Ngày trước",
+                                    modifier = Modifier.size(30.dp)
+                                )
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("DƯƠNG LỊCH", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                    Text("${date.dayOfMonth}", fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
-                                    Text("Tháng ${date.monthValue}/${date.year}", style = MaterialTheme.typography.labelMedium)
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text("DƯƠNG LỊCH", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                                        Text("${date.dayOfMonth}", fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                                        Text("Tháng ${date.monthValue}/${date.year}", style = MaterialTheme.typography.labelMedium)
+                                    }
+                                }
+                                Surface(
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(14.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text("ÂM LỊCH", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = CoralAlert)
+                                        Text("${details.lunarDate.day}", fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, color = CoralAlert)
+                                        Text("Tháng ${details.lunarDate.month} ${details.yearCanChi}", style = MaterialTheme.typography.labelMedium)
+                                    }
                                 }
                             }
-                            Surface(
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier.weight(1f)
+                            IconButton(
+                                onClick = { date = date.plusDays(1) },
+                                modifier = Modifier.size(34.dp)
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(14.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Text("ÂM LỊCH", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = CoralAlert)
-                                    Text("${details.lunarDate.day}", fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, color = CoralAlert)
-                                    Text("Tháng ${details.lunarDate.month} ${details.yearCanChi}", style = MaterialTheme.typography.labelMedium)
-                                }
+                                Icon(
+                                    Icons.Rounded.ChevronRight,
+                                    contentDescription = "Ngày sau",
+                                    modifier = Modifier.size(30.dp)
+                                )
                             }
                         }
                     }

@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.sp
 import com.licham.viet.data.AppRepository
 import com.licham.viet.data.EventCategory
 import com.licham.viet.data.LunarCalendarEngine
+import com.licham.viet.data.VanKhanData
 import com.licham.viet.ui.components.MonthlyCalendarGrid
 import com.licham.viet.ui.components.SubScreenTopBar
 import com.licham.viet.ui.theme.CoralAlert
@@ -774,6 +775,12 @@ fun AstroTextToolScreen(
 
     var partnerYear by remember { mutableStateOf("1994") }
 
+    // Văn khấn: ô tìm kiếm, nhóm đang chọn, bài đang mở
+    var vkQuery by remember { mutableStateOf("") }
+    var vkCategory by remember { mutableStateOf(VanKhanData.ALL) }
+    var vkExpanded by remember { mutableStateOf<String?>(null) }
+    val todayDetails = remember { LunarCalendarEngine.getDayDetails(LocalDate.now()) }
+
     val title = when (mode) {
         "tu_vi" -> "Lá Số Tử Vi Cá Nhân"
         "zodiac" -> "12 Cung Hoàng Đạo"
@@ -806,6 +813,9 @@ fun AstroTextToolScreen(
                             batTrach.directions.filter { it.isGood }.joinToString("\n") { "• ${it.direction} (${it.starName}): ${it.meaning}" }
                         )
                     }
+                    item {
+                        TuViGiaCard(repository = repository)
+                    }
                 }
                 "zodiac" -> {
                     val allSigns = listOf(
@@ -828,14 +838,23 @@ fun AstroTextToolScreen(
                     }
                 }
                 "van_khan" -> {
-                    val prayers = listOf(
-                        "Văn khấn Mùng 1 & Ngày Rằm" to "Nam mô A Di Đà Phật! Con lạy chín phương Trời, mười phương Chư Phật... Hôm nay là ngày..., tín chủ con thành tâm dâng hương hoa trà quả, kính mời Gia tiên tiền tổ về thụ hưởng, phù hộ độ trì gia đạo bình an, vạn sự hanh thông.",
-                        "Văn khấn Khai Trương" to "Kính lạy Quan Đương niên Hành khiển, Thổ Địa Tôn Thần... Tín chủ con thành tâm chọn ngày lành tháng tốt khai trương cửa hàng, kính xin chư vị chứng giám, phù hộ buôn may bán đắt, tài lộc dồi dào.",
-                        "Văn khấn Nhập Trạch (Về nhà mới)" to "Kính lạy Thần linh Thổ địa cai quản khu vực... Gia đình chúng con hôm nay dọn về ngôi nhà mới, thành tâm kính cáo chư vị Tôn Thần, cầu xin bình an, hòa thuận, hưng vượng."
+                    vanKhanSection(
+                        query = vkQuery,
+                        onQueryChange = { vkQuery = it },
+                        selectedCategory = vkCategory,
+                        onCategoryChange = { vkCategory = it },
+                        expandedId = vkExpanded,
+                        onToggle = { id -> vkExpanded = if (vkExpanded == id) null else id },
+                        render = { raw ->
+                            VanKhanData.render(
+                                raw,
+                                profile.name,
+                                todayDetails.lunarDate.day,
+                                todayDetails.lunarDate.month,
+                                todayDetails.yearCanChi
+                            )
+                        }
                     )
-                    items(prayers) { (pTitle, pBody) ->
-                        InfoBlockCard(pTitle, pBody)
-                    }
                 }
                 "baby_name" -> {
                     val (_, hanh) = LunarCalendarEngine.getYearNapAm(LocalDate.now().year)
