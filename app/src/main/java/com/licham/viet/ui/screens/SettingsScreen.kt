@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.appwidget.updateAll
+import com.licham.viet.WidgetSync
 import com.licham.viet.data.AppBgPreset
 import com.licham.viet.data.AppColorPreset
 import com.licham.viet.data.AppRepository
@@ -89,6 +90,7 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
     val scope = rememberCoroutineScope()
 
     val syncWidgets: () -> Unit = {
+        WidgetSync.refreshAllNow(context)
         scope.launch {
             runCatching { SmallLunarWidget().updateAll(context) }
             runCatching { MediumWeekWidget().updateAll(context) }
@@ -112,24 +114,35 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
                     Text("Giao diện & Màu sắc trong App", style = MaterialTheme.typography.titleMedium)
                 }
 
-                Text("Chế độ Sáng / Tối", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Chế độ Sáng / Tối",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ThemePreference.entries.forEach { pref ->
                         FilterChip(
-                            selected = repository.themePreference == pref,
-                            onClick = { repository.updateTheme(pref) },
+                            selected = repository.currentThemePreference == pref,
+                            onClick = {
+                                repository.updateTheme(pref)
+                                syncWidgets()
+                            },
                             label = { Text(pref.label, fontSize = 12.sp) }
                         )
                     }
                 }
 
-                Text("Màu chủ đạo", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Màu chủ đạo",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     AppColorPreset.entries.forEach { preset ->
-                        val selected = repository.appColorPreset == preset
+                        val selected = repository.currentColorPreset == preset
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
@@ -153,7 +166,12 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (selected) {
-                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                                    Icon(
+                                        Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(18.dp)
+                                    )
                                 }
                             }
                             Spacer(Modifier.height(3.dp))
@@ -162,13 +180,17 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
                     }
                 }
 
-                Text("Màu nền App (khi ở chế độ Sáng)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Màu nền App (khi ở chế độ Sáng)",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     AppBgPreset.entries.forEach { bg ->
-                        val selected = repository.appBgPreset == bg
+                        val selected = repository.currentBgPreset == bg
                         FilterChip(
                             selected = selected,
                             onClick = { repository.updateAppBgPreset(bg) },
@@ -247,14 +269,18 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
                     Text("Tùy chỉnh Widget Màn Hình Chính", style = MaterialTheme.typography.titleMedium)
                 }
 
-                Text("Màu nền Widget", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Màu nền Widget",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     WidgetBgPreset.entries.forEach { wBg ->
                         FilterChip(
-                            selected = repository.widgetBgPreset == wBg,
+                            selected = repository.currentWidgetBgPreset == wBg,
                             onClick = {
                                 repository.updateWidgetBgPreset(wBg)
                                 syncWidgets()
@@ -278,7 +304,11 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Kích thước chữ Widget", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Text(
+                        "Kích thước chữ Widget",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium
+                    )
                     Text(
                         "${(repository.widgetFontScale * 100).roundToInt()}%",
                         fontWeight = FontWeight.Bold,
@@ -309,14 +339,20 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
                 // Live Preview of Widget Style
                 val today = LocalDate.now()
                 val details = LunarCalendarEngine.getDayDetails(today)
-                val wBgColor = Color(repository.widgetBgPreset.bgHex)
-                val isDarkWidget = repository.widgetBgPreset.isDarkSurface
-                val wTitleColor = if (isDarkWidget) Color.White else Color(repository.appColorPreset.primaryHex)
+                val activeWidgetBg = repository.currentWidgetBgPreset
+                val activeColor = repository.currentColorPreset
+                val wBgColor = Color(activeWidgetBg.bgHex)
+                val isDarkWidget = activeWidgetBg.isDarkSurface
+                val wTitleColor = if (isDarkWidget) Color.White else Color(activeColor.primaryHex)
                 val wMainColor = if (isDarkWidget) Color.White else Color(0xFF121C18)
                 val wSubColor = if (isDarkWidget) Color(0xFFFFD6A5) else Color(0xFFD94A38)
                 val wScale = repository.widgetFontScale
 
-                Text("Xem trước Widget 2×2:", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "Xem trước Widget 2×2:",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
@@ -331,7 +367,9 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
                             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(22.dp))
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxSize().padding(12.dp),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
