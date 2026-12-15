@@ -27,7 +27,7 @@ import androidx.glance.unit.ColorProvider
 import com.licham.viet.MainActivity
 import com.licham.viet.data.LunarCalendarEngine
 import com.licham.viet.data.WidgetEventHelper
-import com.licham.viet.data.WidgetPrefsReader
+import com.licham.viet.widget.WidgetPrefsReader
 import java.time.LocalDate
 
 /** Widget 2x1: số ngày lớn + âm lịch + sự kiện sắp tới. */
