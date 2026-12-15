@@ -97,18 +97,19 @@ fun HomeScreen(
     var showMonthCalendar by remember { mutableStateOf(false) }
     var visibleMonth by remember(selectedDate) { mutableStateOf(YearMonth.from(selectedDate)) }
     var aiAnswer by remember { mutableStateOf<String?>(null) }
-
-    val weekScores = remember(selectedDate) {
-        (0..6).map { offset ->
-            val d = selectedDate.plusDays(offset.toLong())
-            d to LunarCalendarEngine.getDayDetails(d)
-        }
-    }
-    val upcomingHolidays = remember(selectedDate) {
-        LunarCalendarEngine.getUpcomingHolidays(selectedDate, 45).take(4)
-    }
-
+Scaffold(
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
+        val weekScores = remember(selectedDate) {
+            (0..6).map { offset ->
+                val d = selectedDate.plusDays(offset.toLong())
+                d to LunarCalendarEngine.getDayDetails(d)
+            }
+        }
+        val upcomingHolidays = remember(selectedDate) {
+            LunarCalendarEngine.getUpcomingHolidays(selectedDate, 45).take(4)
+        }
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
