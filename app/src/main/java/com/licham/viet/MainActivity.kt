@@ -30,8 +30,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        requestLocationPermissionIfNeeded()
-        MidnightWidgetAlarmReceiver.scheduleNextMidnight(this)
+        runCatching { requestLocationPermissionIfNeeded() }
+        runCatching { MidnightWidgetAlarmReceiver.scheduleNextMidnight(this) }
 
         val versionUrl =
             "https://raw.githubusercontent.com/quocy92/Lich-Nhu-Y-apk/main/version.json"
@@ -44,7 +44,9 @@ class MainActivity : ComponentActivity() {
             val repository = remember { AppRepository(applicationContext) }
 
             LaunchedEffect(Unit) {
-                updateChecker.checkForUpdate(showNoUpdateToastOrDialog = false)
+                runCatching {
+                    updateChecker.checkForUpdate(showNoUpdateToastOrDialog = false)
+                }
             }
 
             val resolvedTheme = ThemePreference.entries.firstOrNull {
@@ -73,7 +75,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (::updateChecker.isInitialized) {
-            updateChecker.resumePendingDownloadIfPermitted()
+            runCatching { updateChecker.resumePendingDownloadIfPermitted() }
         }
     }
 
