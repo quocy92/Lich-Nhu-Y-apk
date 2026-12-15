@@ -27,7 +27,6 @@ import androidx.glance.unit.ColorProvider
 import com.licham.viet.MainActivity
 import com.licham.viet.data.LunarCalendarEngine
 import com.licham.viet.data.WidgetEventHelper
-import com.licham.viet.widget.WidgetPrefsReader
 import java.time.LocalDate
 
 /** Widget 2x1: số ngày lớn + âm lịch + sự kiện sắp tới. */
@@ -39,14 +38,23 @@ class TinyLunarWidget : GlanceAppWidget() {
         val event = WidgetEventHelper.nextEvent(today)
 
         val style = WidgetPrefsReader.read(context)
-        val isDark = style.bgPreset.isDarkSurface
-        val bgColor = if (isDark) Color(style.bgPreset.bgHex) else Color(0xFFFFF4E0)
-        val redColor = if (isDark) Color(0xFFFFB4A2) else Color(0xFFB71C1C)
+        val isDark = style.isDark
+        val bgColor = if (style.bgPreset.ordinal == 0 && !isDark) {
+            Color(0xFFFFF4E0)
+        } else {
+            Color(style.bgHex)
+        }
+        val accentColor = Color(style.primaryHex)
         val textColor = if (isDark) Color.White else Color(0xFF1A1A1A)
         val subColor = if (isDark) Color.White.copy(alpha = 0.75f) else Color(0xFF5A6862)
         val scale = style.fontScale.coerceIn(0.85f, 1.15f)
 
         val weekday = WidgetEventHelper.weekdayLabel(today)
+        val lunarSummary = if (style.showCanChi) {
+            "${lunar.day}/${lunar.month} ÂL • ${details.yearCanChi}"
+        } else {
+            "${lunar.day}/${lunar.month} Âm lịch"
+        }
 
         provideContent {
             Row(
@@ -71,7 +79,7 @@ class TinyLunarWidget : GlanceAppWidget() {
                     Text(
                         text = "${today.dayOfMonth}",
                         style = TextStyle(
-                            color = ColorProvider(redColor),
+                            color = ColorProvider(accentColor),
                             fontSize = (34f * scale).sp,
                             fontWeight = FontWeight.Bold
                         ),
@@ -89,23 +97,25 @@ class TinyLunarWidget : GlanceAppWidget() {
                         maxLines = 1
                     )
                     Text(
-                        text = "${lunar.day}/${lunar.month} ÂL • ${details.yearCanChi}",
+                        text = lunarSummary,
                         style = TextStyle(
-                            color = ColorProvider(redColor),
+                            color = ColorProvider(accentColor),
                             fontSize = (11f * scale).sp,
                             fontWeight = FontWeight.Bold
                         ),
                         maxLines = 1
                     )
-                    Text(
-                        text = if (event != null) "${event.name} • ${event.countdownText}" else "Chưa có sự kiện",
-                        style = TextStyle(
-                            color = ColorProvider(textColor),
-                            fontSize = (10f * scale).sp,
-                            fontWeight = FontWeight.Medium
-                        ),
-                        maxLines = 1
-                    )
+                    if (style.showEvents) {
+                        Text(
+                            text = if (event != null) "${event.name} • ${event.countdownText}" else "Chưa có sự kiện",
+                            style = TextStyle(
+                                color = ColorProvider(textColor),
+                                fontSize = (10f * scale).sp,
+                                fontWeight = FontWeight.Medium
+                            ),
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
