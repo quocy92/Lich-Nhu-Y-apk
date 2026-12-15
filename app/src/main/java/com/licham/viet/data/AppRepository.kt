@@ -330,6 +330,43 @@ class AppRepository(context: Context) {
         showEventsOnWidget = true
         WidgetSync.refreshAllNow(appContext)
     }
+    fun addEvent(
+        title: String,
+        isLunar: Boolean,
+        dateOrSolar: Any,
+        category: EventCategory = EventCategory.CA_NHAN,
+        note: String = ""
+    ) {
+        val resolvedDate = when (dateOrSolar) {
+            is LocalDate -> dateOrSolar
+            is String -> runCatching { LocalDate.parse(dateOrSolar) }.getOrDefault(selectedDate)
+            else -> selectedDate
+        }
+        addEvent(
+            title = title,
+            solarDate = resolvedDate,
+            category = category,
+            note = note,
+            date = resolvedDate,
+            isLunar = isLunar
+        )
+    }
+
+    fun updateProfile(
+        name: String,
+        birthDate: LocalDate = userProfile.birthDate,
+        isMale: Boolean = userProfile.isMale,
+        locationName: String = userProfile.locationName
+    ) {
+        updateProfile(
+            UserProfile(
+                name = name,
+                birthDate = birthDate,
+                isMale = isMale,
+                locationName = locationName
+            )
+        )
+    }
 
     companion object {
         const val PREFS_NAME = "lich_nhu_y_prefs"
