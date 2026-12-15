@@ -92,8 +92,8 @@ fun ProfileScreen(
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                Color(repository.appColorPreset.darkHex),
-                                Color(repository.appColorPreset.primaryHex)
+                                Color(repository.currentColorPreset.darkHex),
+                                Color(repository.currentColorPreset.primaryHex)
                             )
                         )
                     )
