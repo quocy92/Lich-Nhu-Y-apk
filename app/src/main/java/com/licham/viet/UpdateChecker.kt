@@ -1,8 +1,9 @@
-package vn.lichviet.app
+package com.licham.viet
 
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.ProgressDialog
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -20,12 +21,15 @@ class UpdateChecker(
     private val activity: Activity,
     private val versionJsonUrl: String
 ) {
+    private val prefs = activity.getSharedPreferences("lich_nhu_y_update", Context.MODE_PRIVATE)
+
     fun checkForUpdate(showNoUpdateToastOrDialog: Boolean = false) {
         thread {
             try {
                 val conn = (URL(versionJsonUrl).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 10000
                     readTimeout = 10000
+                    instanceFollowRedirects = true
                 }
                 val jsonText = conn.inputStream.bufferedReader().use { it.readText() }
                 conn.disconnect()
@@ -40,6 +44,7 @@ class UpdateChecker(
 
                 activity.runOnUiThread {
                     if (remoteVersionCode > currentVersionCode && apkUrl.isNotBlank()) {
+                        prefs.edit().putString("pending_apk_url", apkUrl).apply()
                         showUpdateDialog(remoteVersionName, changelog, apkUrl)
                     } else if (showNoUpdateToastOrDialog) {
                         AlertDialog.Builder(activity)
@@ -49,7 +54,7 @@ class UpdateChecker(
                             .show()
                     }
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 if (showNoUpdateToastOrDialog) {
                     activity.runOnUiThread {
                         AlertDialog.Builder(activity)
@@ -59,6 +64,18 @@ class UpdateChecker(
                             .show()
                     }
                 }
+            }
+        }
+    }
+
+    fun resumePendingDownloadIfPermitted() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            activity.packageManager.canRequestPackageInstalls()
+        ) {
+            val savedUrl = prefs.getString("pending_apk_url", null)
+            if (!savedUrl.isNullOrBlank()) {
+                prefs.edit().remove("pending_apk_url").apply()
+                downloadAndInstallApk(savedUrl)
             }
         }
     }
@@ -96,6 +113,7 @@ class UpdateChecker(
                     )
                     activity.startActivity(intent)
                 } else {
+                    prefs.edit().remove("pending_apk_url").apply()
                     downloadAndInstallApk(apkUrl)
                 }
             }
@@ -117,6 +135,7 @@ class UpdateChecker(
                 val conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 15000
                     readTimeout = 30000
+                    instanceFollowRedirects = true
                 }
                 conn.inputStream.use { input ->
                     FileOutputStream(outFile).use { output ->
@@ -129,7 +148,7 @@ class UpdateChecker(
                     progress.dismiss()
                     installApk(outFile)
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 activity.runOnUiThread {
                     progress.dismiss()
                     AlertDialog.Builder(activity)
