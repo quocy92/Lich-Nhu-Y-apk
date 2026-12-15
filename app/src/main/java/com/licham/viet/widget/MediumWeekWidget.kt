@@ -28,7 +28,6 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.licham.viet.MainActivity
 import com.licham.viet.data.LunarCalendarEngine
-import com.licham.viet.widget.WidgetPrefsReader
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
@@ -48,7 +47,7 @@ class MediumWeekWidget : GlanceAppWidget() {
         val mainTextColor = if (isDark) Color.White else Color(0xFF121C18)
         val subTextColor = if (isDark) Color.White.copy(alpha = 0.78f) else Color(0xFF5A6862)
         val todayBgColor = if (isDark) Color.White.copy(alpha = 0.22f) else headerColor
-        val scale = style.fontScale
+        val scale = style.fontScale.coerceIn(0.85f, 1.15f)
 
         provideContent {
             Column(
@@ -133,15 +132,17 @@ class MediumWeekWidget : GlanceAppWidget() {
                         }
                     }
 
-                    Spacer(GlanceModifier.height(6.dp))
-                    Text(
-                        text = "Ngày ${details.dayCanChi} • Tháng ${details.monthCanChi} • Năm ${details.yearCanChi}",
-                        style = TextStyle(
-                            color = ColorProvider(subTextColor),
-                            fontSize = (10f * scale).sp
-                        ),
-                        maxLines = 1
-                    )
+                    if (style.showCanChi) {
+                        Spacer(GlanceModifier.height(6.dp))
+                        Text(
+                            text = "Ngày ${details.dayCanChi} • Tháng ${details.monthCanChi} • Năm ${details.yearCanChi}",
+                            style = TextStyle(
+                                color = ColorProvider(subTextColor),
+                                fontSize = (10f * scale).sp
+                            ),
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
