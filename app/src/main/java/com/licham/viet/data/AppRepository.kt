@@ -181,6 +181,20 @@ class AppRepository(context: Context) {
     )
         private set
 
+    val currentThemePreference: ThemePreference
+        get() = ThemePreference.entries.firstOrNull {
+            it.name.equals(themePreference, ignoreCase = true)
+        } ?: ThemePreference.DEFAULT
+
+    val currentColorPreset: AppColorPreset
+        get() = AppColorPreset.entries.getOrElse(appColorPreset) { AppColorPreset.JADE }
+
+    val currentBgPreset: AppBgPreset
+        get() = AppBgPreset.entries.getOrElse(appBgPreset) { AppBgPreset.PAPER }
+
+    val currentWidgetBgPreset: WidgetBgPreset
+        get() = WidgetBgPreset.entries.getOrElse(widgetBgPreset) { WidgetBgPreset.LIGHT }
+
     fun updateTheme(value: Any) {
         val raw = when (value) {
             is ThemePreference -> value.name
@@ -247,13 +261,13 @@ class AppRepository(context: Context) {
         WidgetSync.refreshAllNow(appContext)
     }
 
-    fun setShowCanChiOnWidget(enabled: Boolean) {
+    fun updateShowCanChiOnWidget(enabled: Boolean) {
         showCanChiOnWidget = enabled
         prefs.edit().putBoolean(KEY_SHOW_CAN_CHI, enabled).apply()
         WidgetSync.refreshAllNow(appContext)
     }
 
-    fun setShowEventsOnWidget(enabled: Boolean) {
+    fun updateShowEventsOnWidget(enabled: Boolean) {
         showEventsOnWidget = enabled
         prefs.edit().putBoolean(KEY_SHOW_EVENTS, enabled).apply()
         WidgetSync.refreshAllNow(appContext)
@@ -289,6 +303,28 @@ class AppRepository(context: Context) {
         )
     }
 
+    fun addEvent(
+        title: String,
+        isLunar: Boolean,
+        dateOrSolar: Any,
+        category: EventCategory = EventCategory.CA_NHAN,
+        note: String = ""
+    ) {
+        val resolvedDate = when (dateOrSolar) {
+            is LocalDate -> dateOrSolar
+            is String -> runCatching { LocalDate.parse(dateOrSolar) }.getOrDefault(selectedDate)
+            else -> selectedDate
+        }
+        addEvent(
+            title = title,
+            solarDate = resolvedDate,
+            category = category,
+            note = note,
+            date = resolvedDate,
+            isLunar = isLunar
+        )
+    }
+
     fun removeEvent(id: String) {
         customEvents.removeAll { it.id == id }
     }
@@ -301,6 +337,22 @@ class AppRepository(context: Context) {
             .putBoolean(KEY_USER_IS_MALE, profile.isMale)
             .putString(KEY_USER_LOCATION, profile.locationName)
             .apply()
+    }
+
+    fun updateProfile(
+        name: String,
+        birthDate: LocalDate = userProfile.birthDate,
+        isMale: Boolean = userProfile.isMale,
+        locationName: String = userProfile.locationName
+    ) {
+        updateProfile(
+            UserProfile(
+                name = name,
+                birthDate = birthDate,
+                isMale = isMale,
+                locationName = locationName
+            )
+        )
     }
 
     fun drawFortune(): QueResult {
@@ -330,94 +382,7 @@ class AppRepository(context: Context) {
         showEventsOnWidget = true
         WidgetSync.refreshAllNow(appContext)
     }
-    fun addEvent(
-        title: String,
-        isLunar: Boolean,
-        dateOrSolar: Any,
-        category: EventCategory = EventCategory.CA_NHAN,
-        note: String = ""
-    ) {
-        val resolvedDate = when (dateOrSolar) {
-            is LocalDate -> dateOrSolar
-            is String -> runCatching { LocalDate.parse(dateOrSolar) }.getOrDefault(selectedDate)
-            else -> selectedDate
-        }
-        addEvent(
-            title = title,
-            solarDate = resolvedDate,
-            category = category,
-            note = note,
-            date = resolvedDate,
-            isLunar = isLunar
-        )
-    }
 
-    fun updateProfile(
-        name: String,
-        birthDate: LocalDate = userProfile.birthDate,
-        isMale: Boolean = userProfile.isMale,
-        locationName: String = userProfile.locationName
-    ) {
-        updateProfile(
-            UserProfile(
-                name = name,
-                birthDate = birthDate,
-                isMale = isMale,
-                locationName = locationName
-            )
-        )
-    }
-val currentThemePreference: ThemePreference
-        get() = ThemePreference.entries.firstOrNull {
-            it.name.equals(themePreference, ignoreCase = true)
-        } ?: ThemePreference.DEFAULT
-
-    val currentColorPreset: AppColorPreset
-        get() = AppColorPreset.entries.getOrElse(appColorPreset) { AppColorPreset.JADE }
-
-    val currentBgPreset: AppBgPreset
-        get() = AppBgPreset.entries.getOrElse(appBgPreset) { AppBgPreset.PAPER }
-
-    val currentWidgetBgPreset: WidgetBgPreset
-        get() = WidgetBgPreset.entries.getOrElse(widgetBgPreset) { WidgetBgPreset.LIGHT }
-
-    fun addEvent(
-        title: String,
-        vararg extraArgs: Any?
-    ) {
-        if (title.isBlank()) return
-        var parsedDate: LocalDate = selectedDate
-        var parsedCategory: EventCategory = EventCategory.CA_NHAN
-        var parsedNote: String = ""
-        var parsedIsLunar: Boolean = false
-
-        for (arg in extraArgs) {
-            when (arg) {
-                is LocalDate -> parsedDate = arg
-                is EventCategory -> parsedCategory = arg
-                is Boolean -> parsedIsLunar = arg
-                is String -> {
-                    val asDate = runCatching { LocalDate.parse(arg) }.getOrNull()
-                    if (asDate != null) {
-                        parsedDate = asDate
-                    } else if (parsedNote.isEmpty()) {
-                        parsedNote = arg
-                    }
-                }
-            }
-        }
-
-        customEvents.add(
-            CustomEvent(
-                title = title.trim(),
-                solarDate = parsedDate,
-                date = parsedDate,
-                category = parsedCategory,
-                note = parsedNote.trim(),
-                isLunar = parsedIsLunar
-            )
-        )
-    }
     companion object {
         const val PREFS_NAME = "lich_nhu_y_prefs"
         const val KEY_THEME_PREFERENCE = "theme_preference"
