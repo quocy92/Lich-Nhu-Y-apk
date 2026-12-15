@@ -320,4 +320,49 @@ private fun AddEventDialog(
                         onValueChange = { yearStr = it.filter(Char::isDigit).take(4) },
                         label = { Text("Năm") },
                         singleLine = true,
-                        modifier = Modifier.weight(1
+                        modifier = Modifier.weight(1.2f)
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Nhập theo ngày Âm lịch")
+                    Switch(checked = isLunar, onCheckedChange = { isLunar = it })
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(EventCategory.GIO, EventCategory.SINH_NHAT, EventCategory.CA_NHAN).forEach { cat ->
+                        FilterChip(
+                            selected = category == cat,
+                            onClick = { category = cat },
+                            label = { Text(cat.label, fontSize = 11.sp) }
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("Ghi chú (tùy chọn)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val d = (dayStr.toIntOrNull() ?: today.dayOfMonth).coerceIn(1, 31)
+                    val m = (monthStr.toIntOrNull() ?: today.monthValue).coerceIn(1, 12)
+                    val y = (yearStr.toIntOrNull() ?: today.year).coerceIn(1900, 2100)
+                    if (title.isNotBlank()) {
+                        onSave(title, d, m, y, category, isLunar, note)
+                    }
+                }
+            ) { Text("Lưu") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Hủy") }
+        }
+    )
+}
