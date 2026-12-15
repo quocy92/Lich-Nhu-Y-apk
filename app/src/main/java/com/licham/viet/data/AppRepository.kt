@@ -13,33 +13,49 @@ import java.time.LocalDate
 import java.util.UUID
 
 enum class ThemePreference(val label: String) {
+    DEFAULT("Mặc định"),
     SYSTEM("Hệ thống"),
     LIGHT("Sáng"),
     DARK("Tối")
 }
 
-enum class AppColorPreset(val label: String, val primaryHex: Long, val darkHex: Long) {
-    JADE("Ngọc Bích", 0xFF0D9488, 0xFF0F766E),
-    CRIMSON("Son Đỏ", 0xFFDC2626, 0xFFB91C1C),
-    GOLD("Hoàng Kim", 0xFFD97706, 0xFFB45309),
-    INDIGO("Lam Ngọc", 0xFF4F46E5, 0xFF4338CA)
+enum class AppColorPreset(
+    val label: String,
+    val primaryHex: Long,
+    val darkHex: Long
+) {
+    JADE("Ngọc Bích", 0xFF0D9488L, 0xFF0F766EL),
+    CRIMSON("Son Đỏ", 0xFFDC2626L, 0xFFB91C1CL),
+    GOLD("Hoàng Kim", 0xFFD97706L, 0xFFB45309L),
+    INDIGO("Lam Ngọc", 0xFF4F46E5L, 0xFF4338CAL)
 }
 
-enum class AppBgPreset(val label: String, val colorHex: Long) {
-    PAPER("Giấy Lụa", 0xFFF5F7FC),
-    WARM("Ấm Áp", 0xFFFAF6F0),
-    MIST("Sương Mù", 0xFFF1F5F9),
-    NIGHT("Đêm Trầm", 0xFF12151C)
+enum class AppBgPreset(
+    val label: String,
+    val colorHex: Long,
+    val isDarkSurface: Boolean = false
+) {
+    PAPER("Giấy Lụa", 0xFFF5F7FCL, false),
+    WARM("Ấm Áp", 0xFFFAF6F0L, false),
+    MIST("Sương Mù", 0xFFF1F5F9L, false),
+    NIGHT("Đêm Trầm", 0xFF12151CL, true)
 }
 
-enum class WidgetBgPreset(val label: String, val bgHex: Long) {
-    LIGHT("Sáng", 0xFFF5F7FC),
-    DARK("Tối", 0xFF181A20),
-    GOLD("Vàng Nhạt", 0xFFFEF3C7),
-    JADE("Ngọc Nhạt", 0xFFCCFBF1)
+enum class WidgetBgPreset(
+    val label: String,
+    val bgHex: Long,
+    val isDarkSurface: Boolean = false
+) {
+    LIGHT("Sáng", 0xFFF5F7FCL, false),
+    DARK("Tối", 0xFF181A20L, true),
+    GOLD("Vàng Nhạt", 0xFFFEF3C7L, false),
+    JADE("Ngọc Nhạt", 0xFFCCFBF1L, false)
 }
 
 enum class EventCategory(val label: String) {
+    GIO("Giỗ chạp"),
+    SINH_NHAT("Sinh nhật"),
+    CA_NHAN("Cá nhân"),
     HOLIDAY("Lễ Tết"),
     FAMILY("Gia đình"),
     WORK("Công việc"),
@@ -48,17 +64,28 @@ enum class EventCategory(val label: String) {
 
 data class UserProfile(
     val name: String = "Người dùng",
-    val birthYear: Int = 1992,
-    val gender: String = "Nam",
+    val birthDate: LocalDate = LocalDate.of(1992, 1, 1),
+    val isMale: Boolean = true,
     val locationName: String = "Hà Tĩnh"
-)
+) {
+    val birthYear: Int get() = birthDate.year
+    val gender: String get() = if (isMale) "Nam" else "Nữ"
+}
 
 data class CustomEvent(
     val id: String = UUID.randomUUID().toString(),
     val title: String,
     val solarDate: LocalDate = LocalDate.now(),
-    val category: EventCategory = EventCategory.OTHER,
-    val note: String = ""
+    val date: LocalDate = solarDate,
+    val category: EventCategory = EventCategory.CA_NHAN,
+    val note: String = "",
+    val isLunar: Boolean = false
+)
+
+data class QueResult(
+    val title: String = "Quẻ Cát",
+    val summary: String = "Hanh thông, thuận lợi cho việc khởi đầu.",
+    val advice: String = "Giữ tâm an hòa, hành động đúng thời điểm."
 )
 
 class AppRepository(context: Context) {
@@ -72,8 +99,13 @@ class AppRepository(context: Context) {
     var userProfile by mutableStateOf(
         UserProfile(
             name = prefs.getString(KEY_USER_NAME, "Người dùng") ?: "Người dùng",
-            birthYear = prefs.getInt(KEY_USER_BIRTH_YEAR, 1992),
-            gender = prefs.getString(KEY_USER_GENDER, "Nam") ?: "Nam",
+            birthDate = LocalDate.ofEpochDay(
+                prefs.getLong(
+                    KEY_USER_BIRTH_EPOCH,
+                    LocalDate.of(1992, 1, 1).toEpochDay()
+                )
+            ),
+            isMale = prefs.getBoolean(KEY_USER_IS_MALE, true),
             locationName = prefs.getString(KEY_USER_LOCATION, "Hà Tĩnh") ?: "Hà Tĩnh"
         )
     )
@@ -82,8 +114,35 @@ class AppRepository(context: Context) {
     val savedDates = mutableStateListOf<LocalDate>()
     val customEvents = mutableStateListOf<CustomEvent>()
 
+    var gieoQueStreak by mutableIntStateOf(
+        prefs.getInt(KEY_GIEO_QUE_STREAK, 0)
+    )
+        private set
+
+    var lastQueResult by mutableStateOf<QueResult?>(null)
+        private set
+
+    private val fortunePool = listOf(
+        QueResult(
+            title = "Đại Cát - Long Vân Khánh Hội",
+            summary = "Vận khí hanh thông, gặp quý nhân trợ lực, công việc dễ đạt kết quả tốt.",
+            advice = "Nên chủ động triển khai kế hoạch quan trọng nhưng giữ sự khiêm tốn."
+        ),
+        QueResult(
+            title = "Trung Cát - Xuân Phong Đắc Ý",
+            summary = "Gia đạo hòa thuận, tinh thần sáng suốt, các mối quan hệ có tín hiệu tích cực.",
+            advice = "Tránh nóng vội quyết định lớn vào giờ xung, ưu tiên trao đổi rõ ràng."
+        ),
+        QueResult(
+            title = "Bình An - Tĩnh Thủy Lưu Thâm",
+            summary = "Mọi việc diễn ra ổn định, phù hợp củng cố nền tảng và nghỉ ngơi điều độ.",
+            advice = "Tập trung hoàn thiện việc đang dang dở trước khi mở rộng thêm."
+        )
+    )
+
     var themePreference by mutableStateOf(
-        prefs.getString(KEY_THEME_PREFERENCE, "system") ?: "system"
+        prefs.getString(KEY_THEME_PREFERENCE, ThemePreference.DEFAULT.name)
+            ?: ThemePreference.DEFAULT.name
     )
         private set
 
@@ -124,7 +183,7 @@ class AppRepository(context: Context) {
 
     fun updateTheme(value: Any) {
         val raw = when (value) {
-            is ThemePreference -> value.name.lowercase()
+            is ThemePreference -> value.name
             is String -> value
             else -> value.toString()
         }
@@ -211,16 +270,21 @@ class AppRepository(context: Context) {
     fun addEvent(
         title: String,
         solarDate: LocalDate = selectedDate,
-        category: EventCategory = EventCategory.OTHER,
-        note: String = ""
+        category: EventCategory = EventCategory.CA_NHAN,
+        note: String = "",
+        date: LocalDate = solarDate,
+        isLunar: Boolean = false
     ) {
         if (title.isBlank()) return
+        val resolvedDate = if (date != solarDate) date else solarDate
         customEvents.add(
             CustomEvent(
                 title = title.trim(),
-                solarDate = solarDate,
+                solarDate = resolvedDate,
+                date = resolvedDate,
                 category = category,
-                note = note.trim()
+                note = note.trim(),
+                isLunar = isLunar
             )
         )
     }
@@ -233,19 +297,30 @@ class AppRepository(context: Context) {
         userProfile = profile
         prefs.edit()
             .putString(KEY_USER_NAME, profile.name)
-            .putInt(KEY_USER_BIRTH_YEAR, profile.birthYear)
-            .putString(KEY_USER_GENDER, profile.gender)
+            .putLong(KEY_USER_BIRTH_EPOCH, profile.birthDate.toEpochDay())
+            .putBoolean(KEY_USER_IS_MALE, profile.isMale)
             .putString(KEY_USER_LOCATION, profile.locationName)
             .apply()
+    }
+
+    fun drawFortune(): QueResult {
+        val idx = ((selectedDate.dayOfYear + gieoQueStreak) % fortunePool.size + fortunePool.size) % fortunePool.size
+        val result = fortunePool[idx]
+        lastQueResult = result
+        gieoQueStreak += 1
+        prefs.edit().putInt(KEY_GIEO_QUE_STREAK, gieoQueStreak).apply()
+        return result
     }
 
     fun resetAllData() {
         savedDates.clear()
         customEvents.clear()
         selectedDate = LocalDate.now()
+        lastQueResult = null
+        gieoQueStreak = 0
         prefs.edit().clear().apply()
         userProfile = UserProfile()
-        themePreference = "system"
+        themePreference = ThemePreference.DEFAULT.name
         appColorPreset = 0
         appBgPreset = 0
         appFontScale = 1.0f
@@ -267,8 +342,9 @@ class AppRepository(context: Context) {
         const val KEY_SHOW_CAN_CHI = "show_can_chi"
         const val KEY_SHOW_EVENTS = "show_events"
         const val KEY_USER_NAME = "user_name"
-        const val KEY_USER_BIRTH_YEAR = "user_birth_year"
-        const val KEY_USER_GENDER = "user_gender"
+        const val KEY_USER_BIRTH_EPOCH = "user_birth_epoch"
+        const val KEY_USER_IS_MALE = "user_is_male"
         const val KEY_USER_LOCATION = "user_location"
+        const val KEY_GIEO_QUE_STREAK = "gieo_que_streak"
     }
 }
