@@ -8,18 +8,35 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import androidx.glance.appwidget.updateAll
 import com.licham.viet.widget.LargeMonthWidget
 import com.licham.viet.widget.MediumWeekWidget
 import com.licham.viet.widget.SmallLunarWidget
 import com.licham.viet.widget.TinyLunarWidget
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.util.Calendar
 
 class MidnightWidgetAlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
         val appContext = context.applicationContext
-        WidgetSync.refreshAllNow(appContext)
+        val pendingResult = goAsync()
+
         scheduleNextMidnight(appContext)
+
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                runCatching { TinyLunarWidget().updateAll(appContext) }
+                runCatching { SmallLunarWidget().updateAll(appContext) }
+                runCatching { MediumWeekWidget().updateAll(appContext) }
+                runCatching { LargeMonthWidget().updateAll(appContext) }
+            } finally {
+                pendingResult.finish()
+            }
+        }
     }
 
     companion object {
