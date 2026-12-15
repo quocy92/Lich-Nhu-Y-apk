@@ -15,15 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.FamilyRestroom
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -35,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,10 +48,9 @@ import androidx.compose.ui.unit.sp
 import com.licham.viet.data.AppRepository
 import com.licham.viet.data.LunarCalendarEngine
 import com.licham.viet.ui.theme.CoralAlert
-import com.licham.viet.ui.theme.EmeraldDark
-import com.licham.viet.ui.theme.EmeraldPrimary
 import com.licham.viet.ui.theme.GoldAccent
 import java.time.LocalDate
+import java.time.YearMonth
 
 @Composable
 fun ProfileScreen(
@@ -65,15 +58,23 @@ fun ProfileScreen(
     onOpenDayDetail: (LocalDate) -> Unit
 ) {
     val profile = repository.userProfile
-    val lunarBirth = remember(profile.birthDate) { LunarCalendarEngine.convertSolar2Lunar(profile.birthDate) }
-    val yearCanChi = remember(lunarBirth.year) { LunarCalendarEngine.getYearCanChi(lunarBirth.year) }
-    val batTrach = remember(profile) { LunarCalendarEngine.calculateBatTrach(profile.birthDate.year, profile.isMale) }
+    val lunarBirth = remember(profile.birthDate) {
+        LunarCalendarEngine.convertSolar2Lunar(profile.birthDate)
+    }
+    val yearCanChi = remember(lunarBirth.year) {
+        LunarCalendarEngine.getYearCanChi(lunarBirth.year)
+    }
+    val batTrach = remember(profile) {
+        LunarCalendarEngine.calculateBatTrach(profile.birthDate.year, profile.isMale)
+    }
     val zodiac = remember(profile.birthDate) {
-        LunarCalendarEngine.calculateWesternZodiac(profile.birthDate.dayOfMonth, profile.birthDate.monthValue)
+        LunarCalendarEngine.calculateWesternZodiac(
+            profile.birthDate.dayOfMonth,
+            profile.birthDate.monthValue
+        )
     }
 
     var showEditDialog by remember { mutableStateOf(false) }
-    var showAddFamilyDialog by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
 
     LazyColumn(
@@ -113,7 +114,7 @@ fun ProfileScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = profile.name.firstOrNull()?.uppercase() ?: "U",
+                                    text = profile.name.trim().firstOrNull()?.uppercase() ?: "U",
                                     fontSize = 22.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -121,29 +122,50 @@ fun ProfileScreen(
                             }
                             Spacer(Modifier.width(12.dp))
                             Column {
-                                Text(profile.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
                                 Text(
-                                    "${profile.birthDate.dayOfMonth}/${profile.birthDate.monthValue}/${profile.birthDate.year} • ${if (profile.isMale) "Nam" else "Nữ"}",
+                                    text = profile.name.ifBlank { "Người dùng" },
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                                Text(
+                                    text = "${profile.birthDate.dayOfMonth}/${profile.birthDate.monthValue}/${profile.birthDate.year} • ${if (profile.isMale) "Nam" else "Nữ"}",
                                     color = Color.White.copy(alpha = 0.85f),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                             }
                         }
                         IconButton(onClick = { showEditDialog = true }) {
-                            Icon(Icons.Rounded.Edit, contentDescription = "Sửa hồ sơ", tint = Color.White)
+                            Icon(
+                                imageVector = Icons.Rounded.Edit,
+                                contentDescription = "Sửa hồ sơ",
+                                tint = Color.White
+                            )
                         }
                     }
 
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Ngày sinh âm lịch: ${lunarBirth.day}/${lunarBirth.month} năm $yearCanChi",
+                        text = "Ngày sinh âm lịch: ${lunarBirth.day}/${lunarBirth.month} năm $yearCanChi",
                         color = Color(0xFFFFEBA8),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Text("Mệnh: ${batTrach.napAm}", color = Color.White, style = MaterialTheme.typography.bodyMedium)
-                    Text("Cung Phi: ${batTrach.cungPhi}", color = Color.White, style = MaterialTheme.typography.bodyMedium)
-                    Text("Cung hoàng đạo (phương Tây): $zodiac", color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = "Mệnh: ${batTrach.napAm}",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        text = "Cung Phi: ${batTrach.cungPhi}",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        text = "Cung hoàng đạo (phương Tây): $zodiac",
+                        color = Color.White,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
             }
         }
@@ -155,96 +177,113 @@ fun ProfileScreen(
             }
         }
 
-        
-       
         // Reset data
         item {
             Card(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .clickable { confirmReset = true },
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = CoralAlert.copy(alpha = 0.1f))
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = null, tint = CoralAlert)
+                    Icon(
+                        imageVector = Icons.Rounded.Refresh,
+                        contentDescription = null,
+                        tint = CoralAlert
+                    )
                     Spacer(Modifier.width(10.dp))
-                    Text("Khôi phục dữ liệu mặc định", color = CoralAlert, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Khôi phục dữ liệu mặc định",
+                        color = CoralAlert,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }
     }
 
     if (showEditDialog) {
-        var name by remember { mutableStateOf(profile.name) }
-        var day by remember { mutableStateOf("${profile.birthDate.dayOfMonth}") }
-        var month by remember { mutableStateOf("${profile.birthDate.monthValue}") }
-        var year by remember { mutableStateOf("${profile.birthDate.year}") }
-        var isMale by remember { mutableStateOf(profile.isMale) }
+        var name by remember(profile.name) { mutableStateOf(profile.name) }
+        var day by remember(profile.birthDate) { mutableStateOf("${profile.birthDate.dayOfMonth}") }
+        var month by remember(profile.birthDate) { mutableStateOf("${profile.birthDate.monthValue}") }
+        var year by remember(profile.birthDate) { mutableStateOf("${profile.birthDate.year}") }
+        var isMale by remember(profile.isMale) { mutableStateOf(profile.isMale) }
 
         AlertDialog(
             onDismissRequest = { showEditDialog = false },
             title = { Text("Cập nhật hồ sơ cá nhân") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Họ tên") }, singleLine = true)
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("Họ tên") },
+                        singleLine = true
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        OutlinedTextField(value = day, onValueChange = { day = it.filter(Char::isDigit).take(2) }, label = { Text("Ngày") }, modifier = Modifier.weight(1f))
-                        OutlinedTextField(value = month, onValueChange = { month = it.filter(Char::isDigit).take(2) }, label = { Text("Tháng") }, modifier = Modifier.weight(1f))
-                        OutlinedTextField(value = year, onValueChange = { year = it.filter(Char::isDigit).take(4) }, label = { Text("Năm") }, modifier = Modifier.weight(1.3f))
+                        OutlinedTextField(
+                            value = day,
+                            onValueChange = { day = it.filter(Char::isDigit).take(2) },
+                            label = { Text("Ngày") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = month,
+                            onValueChange = { month = it.filter(Char::isDigit).take(2) },
+                            label = { Text("Tháng") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedTextField(
+                            value = year,
+                            onValueChange = { year = it.filter(Char::isDigit).take(4) },
+                            label = { Text("Năm") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1.3f)
+                        )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = isMale, onClick = { isMale = true }, label = { Text("Nam") })
-                        FilterChip(selected = !isMale, onClick = { isMale = false }, label = { Text("Nữ") })
+                        FilterChip(
+                            selected = isMale,
+                            onClick = { isMale = true },
+                            label = { Text("Nam") }
+                        )
+                        FilterChip(
+                            selected = !isMale,
+                            onClick = { isMale = false },
+                            label = { Text("Nữ") }
+                        )
                     }
                 }
             },
             confirmButton = {
-                Button(onClick = {
-                    val d = (day.toIntOrNull() ?: 1).coerceIn(1, 28)
-                    val m = (month.toIntOrNull() ?: 1).coerceIn(1, 12)
-                    val y = (year.toIntOrNull() ?: 1992).coerceIn(1920, 2025)
-                    repository.updateProfile(name, LocalDate.of(y, m, d), isMale)
-                    showEditDialog = false
-                }) { Text("Lưu") }
-            },
-            dismissButton = { TextButton(onClick = { showEditDialog = false }) { Text("Hủy") } }
-        )
-    }
-
-    if (showAddFamilyDialog) {
-        var name by remember { mutableStateOf("") }
-        var relation by remember { mutableStateOf("Con") }
-        var year by remember { mutableStateOf("2020") }
-        var isMale by remember { mutableStateOf(true) }
-
-        AlertDialog(
-            onDismissRequest = { showAddFamilyDialog = false },
-            title = { Text("Thêm thành viên gia đình") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Họ tên") }, singleLine = true)
-                    OutlinedTextField(value = relation, onValueChange = { relation = it }, label = { Text("Quan hệ (VD: Vợ, Con, Bố)") }, singleLine = true)
-                    OutlinedTextField(value = year, onValueChange = { year = it.filter(Char::isDigit).take(4) }, label = { Text("Năm sinh") }, singleLine = true)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = isMale, onClick = { isMale = true }, label = { Text("Nam") })
-                        FilterChip(selected = !isMale, onClick = { isMale = false }, label = { Text("Nữ") })
+                Button(
+                    onClick = {
+                        val m = (month.toIntOrNull() ?: 1).coerceIn(1, 12)
+                        val y = (year.toIntOrNull() ?: 1992).coerceIn(1920, 2026)
+                        val maxDay = YearMonth.of(y, m).lengthOfMonth()
+                        val d = (day.toIntOrNull() ?: 1).coerceIn(1, maxDay)
+                        val cleanName = name.trim().ifBlank { "Người dùng" }
+                        repository.updateProfile(cleanName, LocalDate.of(y, m, d), isMale)
+                        showEditDialog = false
                     }
+                ) {
+                    Text("Lưu")
                 }
             },
-            confirmButton = {
-                Button(onClick = {
-                    val y = (year.toIntOrNull() ?: 2000).coerceIn(1920, 2026)
-                    if (name.isNotBlank()) {
-                        repository.addFamilyMember(name, relation, LocalDate.of(y, 1, 1), isMale)
-                    }
-                    showAddFamilyDialog = false
-                }) { Text("Thêm") }
-            },
-            dismissButton = { TextButton(onClick = { showAddFamilyDialog = false }) { Text("Hủy") } }
+            dismissButton = {
+                TextButton(onClick = { showEditDialog = false }) {
+                    Text("Hủy")
+                }
+            }
         )
     }
 
@@ -260,9 +299,15 @@ fun ProfileScreen(
                         confirmReset = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = CoralAlert)
-                ) { Text("Đồng ý") }
+                ) {
+                    Text("Đồng ý")
+                }
             },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Hủy") } }
+            dismissButton = {
+                TextButton(onClick = { confirmReset = false }) {
+                    Text("Hủy")
+                }
+            }
         )
     }
 }
