@@ -1,37 +1,27 @@
 package com.licham.viet
 
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
+import androidx.glance.appwidget.updateAll
 import com.licham.viet.widget.LargeMonthWidget
 import com.licham.viet.widget.MediumWeekWidget
 import com.licham.viet.widget.SmallLunarWidget
 import com.licham.viet.widget.TinyLunarWidget
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 object WidgetSync {
 
+    private val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     fun refreshAllNow(context: Context) {
         val appContext = context.applicationContext
-        val appWidgetManager = AppWidgetManager.getInstance(appContext)
-
-        val providers = listOf(
-            TinyLunarWidget::class.java,
-            SmallLunarWidget::class.java,
-            MediumWeekWidget::class.java,
-            LargeMonthWidget::class.java
-        )
-
-        for (providerClass in providers) {
-            val componentName = ComponentName(appContext, providerClass)
-            val widgetIds = appWidgetManager.getAppWidgetIds(componentName)
-            if (widgetIds.isNotEmpty()) {
-                val updateIntent = Intent(appContext, providerClass).apply {
-                    action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
-                }
-                appContext.sendBroadcast(updateIntent)
-            }
+        syncScope.launch {
+            runCatching { TinyLunarWidget().updateAll(appContext) }
+            runCatching { SmallLunarWidget().updateAll(appContext) }
+            runCatching { MediumWeekWidget().updateAll(appContext) }
+            runCatching { LargeMonthWidget().updateAll(appContext) }
         }
     }
 }
