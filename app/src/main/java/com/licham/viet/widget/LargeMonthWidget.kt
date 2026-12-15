@@ -28,7 +28,6 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.licham.viet.MainActivity
 import com.licham.viet.data.LunarCalendarEngine
-import com.licham.viet.widget.WidgetPrefsReader
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -50,7 +49,7 @@ class LargeMonthWidget : GlanceAppWidget() {
         val subTextColor = if (isDark) Color.White.copy(alpha = 0.72f) else Color(0xFF6B7B74)
         val todayBgColor = if (isDark) Color.White.copy(alpha = 0.24f) else headerColor
         val sundayColor = if (isDark) Color(0xFFFFB4A2) else Color(0xFFD94A38)
-        val scale = style.fontScale
+        val scale = style.fontScale.coerceIn(0.85f, 1.15f)
 
         provideContent {
             Column(
