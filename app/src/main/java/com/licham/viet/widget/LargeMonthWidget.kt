@@ -28,7 +28,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.licham.viet.MainActivity
 import com.licham.viet.data.LunarCalendarEngine
-import com.licham.viet.data.WidgetPrefsReader
+import com.licham.viet.widget.WidgetPrefsReader
 import java.time.LocalDate
 import java.time.YearMonth
 
