@@ -29,13 +29,10 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.licham.viet.MainActivity
 import com.licham.viet.data.LunarCalendarEngine
-import com.licham.viet.widget.WidgetPrefsReader
 import java.time.LocalDate
 import java.util.Locale
 
 private val SheetWhite = Color(0xFFFFFFFF)
-private val DayBlue = Color(0xFF0B3B8C)
-private val RedBlock = Color(0xFFA80A00)
 private val InkDark = Color(0xFF111111)
 
 class SmallLunarWidget : GlanceAppWidget() {
@@ -43,13 +40,16 @@ class SmallLunarWidget : GlanceAppWidget() {
         val today = LocalDate.now()
         val details = LunarCalendarEngine.getDayDetails(today)
         val style = WidgetPrefsReader.read(context)
-        val scale = style.fontScale
+        val scale = style.fontScale.coerceIn(0.85f, 1.15f)
 
-        val useCustomBg = style.bgPreset.isDarkSurface
-        val outerBg = if (useCustomBg) Color(style.bgPreset.bgHex) else SheetWhite
-        val primaryInk = if (useCustomBg) Color.White else InkDark
-        val solarDayColor = if (useCustomBg) Color(0xFF7EB6FF) else DayBlue
-        val accentRed = if (useCustomBg) Color(0xFFFF6B5B) else RedBlock
+        val isDark = style.isDark
+        val outerBg = if (style.bgPreset.ordinal == 0 && !style.isDark) {
+            SheetWhite
+        } else {
+            Color(style.bgHex)
+        }
+        val primaryInk = if (isDark) Color.White else InkDark
+        val accentColor = Color(style.primaryHex)
 
         val monthYearText = String.format(
             Locale.getDefault(),
@@ -81,12 +81,11 @@ class SmallLunarWidget : GlanceAppWidget() {
                     .clickable(actionStartActivity(MainActivity::class.java)),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // 1. Dải đỏ trên cùng: THÁNG 12 - 2026
                 Box(
                     modifier = GlanceModifier
                         .fillMaxWidth()
                         .height(28.dp)
-                        .background(ColorProvider(RedBlock)),
+                        .background(ColorProvider(accentColor)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -107,7 +106,6 @@ class SmallLunarWidget : GlanceAppWidget() {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // 2. Thứ trong tuần căn giữa: THỨ 2
                     Text(
                         text = weekdayText,
                         style = TextStyle(
@@ -120,7 +118,6 @@ class SmallLunarWidget : GlanceAppWidget() {
 
                     Spacer(GlanceModifier.height(2.dp))
 
-                    // 3. Hàng giữa: Trái là số ngày đỏ lớn (14), Phải là BÍNH NGỌ + HOÀNG ĐẠO
                     Row(
                         modifier = GlanceModifier
                             .fillMaxWidth()
@@ -134,15 +131,15 @@ class SmallLunarWidget : GlanceAppWidget() {
                             Text(
                                 text = solarDayText,
                                 style = TextStyle(
-                                    color = ColorProvider(RedBlock),
-                                    fontSize = (62f * scale).sp,
+                                    color = ColorProvider(accentColor),
+                                    fontSize = (58f * scale).sp,
                                     fontWeight = FontWeight.Bold
                                 ),
                                 maxLines = 1
                             )
                         }
 
-                        Spacer(GlanceModifier.width(0.dp))
+                        Spacer(GlanceModifier.width(4.dp))
 
                         Column(
                             modifier = GlanceModifier.defaultWeight(),
@@ -173,7 +170,6 @@ class SmallLunarWidget : GlanceAppWidget() {
 
                     Spacer(GlanceModifier.height(2.dp))
 
-                    // 4. Hàng dưới: Âm Lịch + 06 Tháng 11
                     Row(
                         modifier = GlanceModifier
                             .fillMaxWidth()
@@ -185,7 +181,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                             text = "ÂL",
                             style = TextStyle(
                                 color = ColorProvider(primaryInk),
-                                fontSize = (13.5f * scale).sp,
+                                fontSize = (13f * scale).sp,
                                 fontWeight = FontWeight.Medium
                             ),
                             maxLines = 1
@@ -196,8 +192,8 @@ class SmallLunarWidget : GlanceAppWidget() {
                         Text(
                             text = lunarMonthDayText,
                             style = TextStyle(
-                                color = ColorProvider(accentRed),
-                                fontSize = (16.5f * scale).sp,
+                                color = ColorProvider(accentColor),
+                                fontSize = (16f * scale).sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             maxLines = 1
