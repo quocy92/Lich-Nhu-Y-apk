@@ -367,7 +367,57 @@ class AppRepository(context: Context) {
             )
         )
     }
+val currentThemePreference: ThemePreference
+        get() = ThemePreference.entries.firstOrNull {
+            it.name.equals(themePreference, ignoreCase = true)
+        } ?: ThemePreference.DEFAULT
 
+    val currentColorPreset: AppColorPreset
+        get() = AppColorPreset.entries.getOrElse(appColorPreset) { AppColorPreset.JADE }
+
+    val currentBgPreset: AppBgPreset
+        get() = AppBgPreset.entries.getOrElse(appBgPreset) { AppBgPreset.PAPER }
+
+    val currentWidgetBgPreset: WidgetBgPreset
+        get() = WidgetBgPreset.entries.getOrElse(widgetBgPreset) { WidgetBgPreset.LIGHT }
+
+    fun addEvent(
+        title: String,
+        vararg extraArgs: Any?
+    ) {
+        if (title.isBlank()) return
+        var parsedDate: LocalDate = selectedDate
+        var parsedCategory: EventCategory = EventCategory.CA_NHAN
+        var parsedNote: String = ""
+        var parsedIsLunar: Boolean = false
+
+        for (arg in extraArgs) {
+            when (arg) {
+                is LocalDate -> parsedDate = arg
+                is EventCategory -> parsedCategory = arg
+                is Boolean -> parsedIsLunar = arg
+                is String -> {
+                    val asDate = runCatching { LocalDate.parse(arg) }.getOrNull()
+                    if (asDate != null) {
+                        parsedDate = asDate
+                    } else if (parsedNote.isEmpty()) {
+                        parsedNote = arg
+                    }
+                }
+            }
+        }
+
+        customEvents.add(
+            CustomEvent(
+                title = title.trim(),
+                solarDate = parsedDate,
+                date = parsedDate,
+                category = parsedCategory,
+                note = parsedNote.trim(),
+                isLunar = parsedIsLunar
+            )
+        )
+    }
     companion object {
         const val PREFS_NAME = "lich_nhu_y_prefs"
         const val KEY_THEME_PREFERENCE = "theme_preference"
