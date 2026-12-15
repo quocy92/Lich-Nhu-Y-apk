@@ -5,30 +5,94 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Nhóm mặt trăng nghiêng 45 độ quanh tâm (54, 54) -->
-    <group
-        android:name="moon_group"
-        android:pivotX="54"
-        android:pivotY="54"
-        android:rotation="-30">
+    <!-- 1. Vòng cung trắng nét mảnh hở miệng bên phải -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round"
+        android:pathData="
+            M 65.5,33.5
+            A 25.5,25.5 0 1,0 65.5,74.5" />
 
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="
-                M 62.0,21.0
-                A 33.0,33.0 0 1,0 62.0,87.0
-                A 18.0,30.0 0 0,1 62.0,21.0
-                Z" />
-    </group>
+    <!-- 2. Dòng 1: Chữ "Lịch" -->
+    <!-- Chữ L -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 41.0,42.5 H 42.6 V 51.0 H 47.4 V 52.4 H 41.0 Z" />
 
-    <!-- Ngôi sao 4 cánh nhỏ góc trên phải -->
+    <!-- Chữ i (thân + chấm tròn) -->
     <path
         android:fillColor="#FFFFFF"
         android:pathData="
-            M 74.0,30.0
-            Q 74.6,33.4 78.0,34.0
-            Q 74.6,34.6 74.0,38.0
-            Q 73.4,34.6 70.0,34.0
-            Q 73.4,33.4 74.0,30.0
-            Z" />
+            M 49.0,45.5 H 50.5 V 52.4 H 49.0 Z
+            M 49.75,42.6 A 0.9,0.9 0 1,0 49.75,44.4 A 0.9,0.9 0 1,0 49.75,42.6 Z" />
+
+    <!-- Dấu nặng dưới chữ i -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 49.75,53.6 A 0.85,0.85 0 1,0 49.75,55.3 A 0.85,0.85 0 1,0 49.75,53.6 Z" />
+
+    <!-- Chữ c -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.45"
+        android:strokeLineCap="round"
+        android:pathData="M 57.5,46.7 A 2.9,3.1 0 1,0 57.5,51.2" />
+
+    <!-- Chữ h -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.45"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="
+            M 59.8,42.5 V 52.4
+            M 59.8,47.8 A 2.2,2.2 0 0,1 64.2,47.8 V 52.4" />
+
+    <!-- 3. Dòng 2: Chữ "Như Ý" -->
+    <!-- Chữ N -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.45"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 41.4,67.5 V 57.8 L 47.6,67.5 V 57.8" />
+
+    <!-- Chữ h -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.45"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="
+            M 50.4,57.6 V 67.5
+            M 50.4,62.9 A 2.2,2.2 0 0,1 54.8,62.9 V 67.5" />
+
+    <!-- Chữ ư (chữ u + râu ư) -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.45"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="
+            M 57.4,60.7 V 65.2 A 2.2,2.2 0 0,0 61.8,65.2 V 60.7
+            M 61.8,61.2 Q 63.3,61.0 63.1,59.7" />
+
+    <!-- Chữ Ý (chữ Y + dấu sắc) -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="
+            M 67.6,57.8 L 70.6,62.8 L 73.6,57.8
+            M 70.6,62.8 V 67.5
+            M 70.6,56.3 L 72.4,54.4" />
 </vector>
