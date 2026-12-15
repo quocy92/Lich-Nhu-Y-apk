@@ -4,6 +4,10 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import com.licham.viet.widget.LargeMonthWidget
+import com.licham.viet.widget.MediumWeekWidget
+import com.licham.viet.widget.SmallLunarWidget
+import com.licham.viet.widget.TinyLunarWidget
 
 object WidgetSync {
 
@@ -11,23 +15,22 @@ object WidgetSync {
         val appContext = context.applicationContext
         val appWidgetManager = AppWidgetManager.getInstance(appContext)
 
-        // Danh sách các class AppWidgetProvider (2x1, 2x2, 4x2, 4x4)
         val providers = listOf(
-            Widget2x1Provider::class.java,
-            Widget2x2Provider::class.java,
-            Widget4x2Provider::class.java,
-            Widget4x4Provider::class.java
+            TinyLunarWidget::class.java,
+            SmallLunarWidget::class.java,
+            MediumWeekWidget::class.java,
+            LargeMonthWidget::class.java
         )
 
         for (providerClass in providers) {
             val componentName = ComponentName(appContext, providerClass)
             val widgetIds = appWidgetManager.getAppWidgetIds(componentName)
             if (widgetIds.isNotEmpty()) {
-                val intent = Intent(appContext, providerClass).apply {
+                val updateIntent = Intent(appContext, providerClass).apply {
                     action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
                     putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
                 }
-                appContext.sendBroadcast(intent)
+                appContext.sendBroadcast(updateIntent)
             }
         }
     }
