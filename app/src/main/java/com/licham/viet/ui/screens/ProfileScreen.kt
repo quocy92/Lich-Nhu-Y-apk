@@ -268,7 +268,7 @@ fun ProfileScreen(
                 Button(
                     onClick = {
                         val m = (month.toIntOrNull() ?: 1).coerceIn(1, 12)
-                        val y = (year.toIntOrNull() ?: 1992).coerceIn(1920, 2026)
+                        val y = (year.toIntOrNull() ?: 1992).coerceIn(1920, 2099)
                         val maxDay = YearMonth.of(y, m).lengthOfMonth()
                         val d = (day.toIntOrNull() ?: 1).coerceIn(1, maxDay)
                         val cleanName = name.trim().ifBlank { "Người dùng" }
