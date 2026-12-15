@@ -98,15 +98,12 @@ class AppRepository(context: Context) {
 
     var userProfile by mutableStateOf(
         UserProfile(
-            name = prefs.getString(KEY_USER_NAME, "Người dùng") ?: "Người dùng",
+            name = safeGetString(KEY_USER_NAME, "Người dùng"),
             birthDate = LocalDate.ofEpochDay(
-                prefs.getLong(
-                    KEY_USER_BIRTH_EPOCH,
-                    LocalDate.of(1992, 1, 1).toEpochDay()
-                )
+                safeGetLong(KEY_USER_BIRTH_EPOCH, LocalDate.of(1992, 1, 1).toEpochDay())
             ),
-            isMale = prefs.getBoolean(KEY_USER_IS_MALE, true),
-            locationName = prefs.getString(KEY_USER_LOCATION, "Hà Tĩnh") ?: "Hà Tĩnh"
+            isMale = safeGetBoolean(KEY_USER_IS_MALE, true),
+            locationName = safeGetString(KEY_USER_LOCATION, "Hà Tĩnh")
         )
     )
         private set
@@ -115,7 +112,7 @@ class AppRepository(context: Context) {
     val customEvents = mutableStateListOf<CustomEvent>()
 
     var gieoQueStreak by mutableIntStateOf(
-        prefs.getInt(KEY_GIEO_QUE_STREAK, 0)
+        safeGetInt(KEY_GIEO_QUE_STREAK, 0)
     )
         private set
 
@@ -141,43 +138,42 @@ class AppRepository(context: Context) {
     )
 
     var themePreference by mutableStateOf(
-        prefs.getString(KEY_THEME_PREFERENCE, ThemePreference.DEFAULT.name)
-            ?: ThemePreference.DEFAULT.name
+        safeGetString(KEY_THEME_PREFERENCE, ThemePreference.DEFAULT.name)
     )
         private set
 
     var appColorPreset by mutableIntStateOf(
-        prefs.getInt(KEY_COLOR_PRESET, 0)
+        safeGetInt(KEY_COLOR_PRESET, 0)
     )
         private set
 
     var appBgPreset by mutableIntStateOf(
-        prefs.getInt(KEY_BG_PRESET, 0)
+        safeGetInt(KEY_BG_PRESET, 0)
     )
         private set
 
     var appFontScale by mutableFloatStateOf(
-        prefs.getFloat(KEY_FONT_SCALE, 1.0f)
+        safeGetFloat(KEY_FONT_SCALE, 1.0f)
     )
         private set
 
     var widgetBgPreset by mutableIntStateOf(
-        prefs.getInt(KEY_WIDGET_BG_PRESET, 0)
+        safeGetInt(KEY_WIDGET_BG_PRESET, 0)
     )
         private set
 
     var widgetFontScale by mutableFloatStateOf(
-        prefs.getFloat(KEY_WIDGET_FONT_SCALE, 1.0f)
+        safeGetFloat(KEY_WIDGET_FONT_SCALE, 1.0f)
     )
         private set
 
     var showCanChiOnWidget by mutableStateOf(
-        prefs.getBoolean(KEY_SHOW_CAN_CHI, true)
+        safeGetBoolean(KEY_SHOW_CAN_CHI, true)
     )
         private set
 
     var showEventsOnWidget by mutableStateOf(
-        prefs.getBoolean(KEY_SHOW_EVENTS, true)
+        safeGetBoolean(KEY_SHOW_EVENTS, true)
     )
         private set
 
@@ -195,6 +191,33 @@ class AppRepository(context: Context) {
     val currentWidgetBgPreset: WidgetBgPreset
         get() = WidgetBgPreset.entries.getOrElse(widgetBgPreset) { WidgetBgPreset.LIGHT }
 
+    private fun safeGetString(key: String, default: String): String =
+        runCatching { prefs.getString(key, default) ?: default }.getOrDefault(default)
+
+    private fun safeGetInt(key: String, default: Int): Int =
+        runCatching { prefs.getInt(key, default) }.getOrElse {
+            runCatching { prefs.getString(key, null)?.toIntOrNull() }.getOrNull() ?: default
+        }
+
+    private fun safeGetLong(key: String, default: Long): Long =
+        runCatching { prefs.getLong(key, default) }.getOrElse {
+            runCatching { prefs.getString(key, null)?.toLongOrNull() }.getOrNull() ?: default
+        }
+
+    private fun safeGetFloat(key: String, default: Float): Float =
+        runCatching { prefs.getFloat(key, default) }.getOrElse {
+            runCatching { prefs.getString(key, null)?.toFloatOrNull() }.getOrNull() ?: default
+        }
+
+    private fun safeGetBoolean(key: String, default: Boolean): Boolean =
+        runCatching { prefs.getBoolean(key, default) }.getOrElse {
+            runCatching { prefs.getString(key, null)?.toBooleanStrictOrNull() }.getOrNull() ?: default
+        }
+
+    private fun refreshWidgetsSafely() {
+        runCatching { WidgetSync.refreshAllNow(appContext) }
+    }
+
     fun updateTheme(value: Any) {
         val raw = when (value) {
             is ThemePreference -> value.name
@@ -203,7 +226,7 @@ class AppRepository(context: Context) {
         }
         themePreference = raw
         prefs.edit().putString(KEY_THEME_PREFERENCE, raw).apply()
-        WidgetSync.refreshAllNow(appContext)
+        refreshWidgetsSafely()
     }
 
     fun updateThemePreference(value: String) = updateTheme(value)
@@ -216,7 +239,7 @@ class AppRepository(context: Context) {
         }
         appColorPreset = index
         prefs.edit().putInt(KEY_COLOR_PRESET, index).apply()
-        WidgetSync.refreshAllNow(appContext)
+        refreshWidgetsSafely()
     }
 
     fun setColorPreset(value: Int) = updateAppColorPreset(value)
@@ -229,7 +252,7 @@ class AppRepository(context: Context) {
         }
         appBgPreset = index
         prefs.edit().putInt(KEY_BG_PRESET, index).apply()
-        WidgetSync.refreshAllNow(appContext)
+        refreshWidgetsSafely()
     }
 
     fun setBgPreset(value: Int) = updateAppBgPreset(value)
@@ -238,7 +261,7 @@ class AppRepository(context: Context) {
         val clamped = value.coerceIn(0.85f, 1.35f)
         appFontScale = clamped
         prefs.edit().putFloat(KEY_FONT_SCALE, clamped).apply()
-        WidgetSync.refreshAllNow(appContext)
+        refreshWidgetsSafely()
     }
 
     fun setFontScale(value: Float) = updateAppFontScale(value)
@@ -251,26 +274,26 @@ class AppRepository(context: Context) {
         }
         widgetBgPreset = index
         prefs.edit().putInt(KEY_WIDGET_BG_PRESET, index).apply()
-        WidgetSync.refreshAllNow(appContext)
+        refreshWidgetsSafely()
     }
 
     fun updateWidgetFontScale(value: Float) {
         val clamped = value.coerceIn(0.85f, 1.35f)
         widgetFontScale = clamped
         prefs.edit().putFloat(KEY_WIDGET_FONT_SCALE, clamped).apply()
-        WidgetSync.refreshAllNow(appContext)
+        refreshWidgetsSafely()
     }
 
     fun updateShowCanChiOnWidget(enabled: Boolean) {
         showCanChiOnWidget = enabled
         prefs.edit().putBoolean(KEY_SHOW_CAN_CHI, enabled).apply()
-        WidgetSync.refreshAllNow(appContext)
+        refreshWidgetsSafely()
     }
 
     fun updateShowEventsOnWidget(enabled: Boolean) {
         showEventsOnWidget = enabled
         prefs.edit().putBoolean(KEY_SHOW_EVENTS, enabled).apply()
-        WidgetSync.refreshAllNow(appContext)
+        refreshWidgetsSafely()
     }
 
     fun toggleSavedDate(date: LocalDate) {
@@ -380,7 +403,7 @@ class AppRepository(context: Context) {
         widgetFontScale = 1.0f
         showCanChiOnWidget = true
         showEventsOnWidget = true
-        WidgetSync.refreshAllNow(appContext)
+        refreshWidgetsSafely()
     }
 
     companion object {
