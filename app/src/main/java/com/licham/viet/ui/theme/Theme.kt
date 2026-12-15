@@ -41,13 +41,14 @@ private val AppTypography = Typography(
 
 @Composable
 fun LichAmTheme(
-    themePreference: ThemePreference = ThemePreference.SYSTEM,
+    themePreference: ThemePreference = ThemePreference.DEFAULT,
     colorPreset: AppColorPreset = AppColorPreset.CRIMSON,
-    bgPreset: AppBgPreset = AppBgPreset.DEFAULT,
+    bgPreset: AppBgPreset = AppBgPreset.PAPER,
     fontScale: Float = 1.0f,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themePreference) {
+        ThemePreference.DEFAULT,
         ThemePreference.SYSTEM -> isSystemInDarkTheme()
         ThemePreference.LIGHT -> false
         ThemePreference.DARK -> true
