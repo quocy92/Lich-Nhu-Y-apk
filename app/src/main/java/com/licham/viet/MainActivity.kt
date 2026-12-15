@@ -10,15 +10,20 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.core.content.ContextCompat
+import com.licham.viet.data.AppBgPreset
+import com.licham.viet.data.AppColorPreset
 import com.licham.viet.data.AppRepository
+import com.licham.viet.data.ThemePreference
 import com.licham.viet.ui.LichAmApp
 import com.licham.viet.ui.theme.LichAmTheme
 
 class MainActivity : ComponentActivity() {
 
+    private lateinit var updateChecker: UpdateChecker
+
     private val locationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            // Quyền đã được xử lý; vị trí/thời tiết trong app hoặc widget sẽ dùng khi mở lại hoặc làm mới
+            // Đã xử lý yêu cầu quyền vị trí
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,27 +31,49 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         requestLocationPermissionIfNeeded()
+        MidnightWidgetAlarmReceiver.scheduleNextMidnight(this)
+
+        val versionUrl =
+            "https://raw.githubusercontent.com/quocy92/Lich-Nhu-Y-apk/main/version.json"
+        updateChecker = UpdateChecker(
+            activity = this,
+            versionJsonUrl = versionUrl
+        )
 
         setContent {
             val repository = remember { AppRepository(applicationContext) }
 
             LaunchedEffect(Unit) {
-                val versionUrl =
-                    "https://raw.githubusercontent.com/quocy92/Lich-Nhu-Y-apk/main/version.json"
-                UpdateChecker(
-                    activity = this@MainActivity,
-                    versionJsonUrl = versionUrl
-                ).checkForUpdate(showNoUpdateToastOrDialog = false)
+                updateChecker.checkForUpdate(showNoUpdateToastOrDialog = false)
+            }
+
+            val resolvedTheme = ThemePreference.entries.firstOrNull {
+                it.name.equals(repository.themePreference, ignoreCase = true)
+            } ?: ThemePreference.DEFAULT
+
+            val resolvedColor = AppColorPreset.entries.getOrElse(repository.appColorPreset) {
+                AppColorPreset.JADE
+            }
+
+            val resolvedBg = AppBgPreset.entries.getOrElse(repository.appBgPreset) {
+                AppBgPreset.PAPER
             }
 
             LichAmTheme(
-                themePreference = repository.themePreference,
-                colorPreset = repository.appColorPreset,
-                bgPreset = repository.appBgPreset,
+                themePreference = resolvedTheme,
+                colorPreset = resolvedColor,
+                bgPreset = resolvedBg,
                 fontScale = repository.appFontScale
             ) {
                 LichAmApp(repository = repository)
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::updateChecker.isInitialized) {
+            updateChecker.resumePendingDownloadIfPermitted()
         }
     }
 
