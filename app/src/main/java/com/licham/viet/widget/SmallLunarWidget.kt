@@ -41,6 +41,7 @@ class SmallLunarWidget : GlanceAppWidget() {
         val details = LunarCalendarEngine.getDayDetails(today)
         val style = WidgetPrefsReader.read(context)
         val scale = style.fontScale.coerceIn(0.85f, 1.15f)
+        val event = LunarCalendarEngine.getNextEvent(today)
 
         val isDark = style.isDark
         val outerBg = if (style.bgPreset.ordinal == 0 && !style.isDark) {
@@ -197,16 +198,19 @@ class SmallLunarWidget : GlanceAppWidget() {
                                 fontWeight = FontWeight.Bold
                             ),
                             maxLines = 1
-                        if (style.showEvents) {
+                        )
+                    }
+
+                    if (style.showEvents) {
+                        Spacer(GlanceModifier.height(2.dp))
                         Text(
                             text = if (event != null) "${event.name} • ${event.countdownText}" else "Chưa có sự kiện",
                             style = TextStyle(
-                                color = ColorProvider(textColor),
+                                color = ColorProvider(primaryInk),
                                 fontSize = (10f * scale).sp,
                                 fontWeight = FontWeight.Medium
                             ),
                             maxLines = 1
-                        )   
                         )
                     }
                 }
