@@ -183,13 +183,13 @@ class SmallLunarWidget : GlanceAppWidget() {
                             text = "ÂL",
                             style = TextStyle(
                                 color = ColorProvider(primaryInk),
-                                fontSize = (12f * scale).sp,
+                                fontSize = (14f * scale).sp,
                                 fontWeight = FontWeight.Medium
                             ),
                             maxLines = 1
                         )
 
-                        Spacer(GlanceModifier.width(2.dp))
+                        Spacer(GlanceModifier.width(4.dp))
 
                         Text(
                             text = lunarMonthDayText,
