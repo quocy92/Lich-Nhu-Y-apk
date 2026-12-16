@@ -197,6 +197,16 @@ class SmallLunarWidget : GlanceAppWidget() {
                                 fontWeight = FontWeight.Bold
                             ),
                             maxLines = 1
+                        if (style.showEvents) {
+                        Text(
+                            text = if (event != null) "${event.name} • ${event.countdownText}" else "Chưa có sự kiện",
+                            style = TextStyle(
+                                color = ColorProvider(textColor),
+                                fontSize = (10f * scale).sp,
+                                fontWeight = FontWeight.Medium
+                            ),
+                            maxLines = 1
+                        )   
                         )
                     }
                 }
