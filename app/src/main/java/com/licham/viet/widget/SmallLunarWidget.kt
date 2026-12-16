@@ -29,6 +29,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.licham.viet.MainActivity
 import com.licham.viet.data.LunarCalendarEngine
+import com.licham.viet.data.WidgetEventHelper
 import java.time.LocalDate
 import java.util.Locale
 
@@ -41,7 +42,7 @@ class SmallLunarWidget : GlanceAppWidget() {
         val details = LunarCalendarEngine.getDayDetails(today)
         val style = WidgetPrefsReader.read(context)
         val scale = style.fontScale.coerceIn(0.85f, 1.15f)
-        val event = LunarCalendarEngine.getNextEvent(today)
+        val event = WidgetEventHelper.nextEvent(today)
 
         val isDark = style.isDark
         val outerBg = if (style.bgPreset.ordinal == 0 && !style.isDark) {
