@@ -21,18 +21,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.ChildCare
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material.icons.rounded.TipsAndUpdates
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -40,15 +38,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,23 +56,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.licham.viet.data.AppRepository
 import com.licham.viet.data.LunarCalendarEngine
-import com.licham.viet.ui.components.HeroGradientBanner
 import com.licham.viet.ui.components.MonthlyCalendarGrid
-import com.licham.viet.ui.components.QuickToolButton
 import com.licham.viet.ui.components.SectionHeader
 import com.licham.viet.ui.theme.CoralAlert
-import com.licham.viet.ui.theme.EmeraldDark
 import com.licham.viet.ui.theme.EmeraldPrimary
 import com.licham.viet.ui.theme.GoldAccent
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
+
+private data class HomeQuickTool(
+    val id: String,
+    val title: String,
+    val icon: ImageVector,
+    val tint: Color
+)
 
 @Composable
 fun HomeScreen(
@@ -97,7 +99,47 @@ fun HomeScreen(
     var showMonthCalendar by remember { mutableStateOf(false) }
     var visibleMonth by remember(selectedDate) { mutableStateOf(YearMonth.from(selectedDate)) }
     var aiAnswer by remember { mutableStateOf<String?>(null) }
-Scaffold(
+    var searchQuery by remember { mutableStateOf("") }
+
+    val quickTools = remember {
+        listOf(
+            HomeQuickTool(
+                id = "convert_date",
+                title = "Đổi ngày Âm - Dương",
+                icon = Icons.Rounded.SwapHoriz,
+                tint = Color(0xFF1E88E5)
+            ),
+            HomeQuickTool(
+                id = "prayers",
+                title = "Văn khấn",
+                icon = Icons.Rounded.MenuBook,
+                tint = Color(0xFFC62828)
+            ),
+            HomeQuickTool(
+                id = "good_bad_days",
+                title = "Ngày tốt xấu",
+                icon = Icons.Rounded.EventAvailable,
+                tint = Color(0xFF1B8A4B)
+            ),
+            HomeQuickTool(
+                id = "tu_vi_chart",
+                title = "Lá số tử vi",
+                icon = Icons.Rounded.SelfImprovement,
+                tint = Color(0xFF2E7D32)
+            )
+        )
+    }
+
+    val filteredTools = remember(searchQuery, quickTools) {
+        val q = searchQuery.trim()
+        if (q.isEmpty()) {
+            quickTools
+        } else {
+            quickTools.filter { it.title.contains(q, ignoreCase = true) }
+        }
+    }
+
+    Scaffold(
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         val weekScores = remember(selectedDate) {
@@ -118,7 +160,7 @@ Scaffold(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-           // Top bar month selector + jump to today
+            // Top bar month selector + jump to today
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -306,7 +348,6 @@ Scaffold(
                             }
                         }
 
-
                         // Lunar & Can Chi section
                         Column(
                             modifier = Modifier
@@ -403,7 +444,111 @@ Scaffold(
                 }
             }
 
-           
+            // Search + 4 basic quick utilities
+            item {
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        SectionHeader(title = "TIỆN ÍCH NHANH")
+
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Rounded.Search,
+                                    contentDescription = "Tìm kiếm tiện ích"
+                                )
+                            },
+                            trailingIcon = {
+                                if (searchQuery.isNotEmpty()) {
+                                    IconButton(onClick = { searchQuery = "" }) {
+                                        Icon(
+                                            Icons.Rounded.Close,
+                                            contentDescription = "Xóa từ khóa"
+                                        )
+                                    }
+                                }
+                            },
+                            placeholder = {
+                                Text(
+                                    text = "Tìm kiếm tiện ích (đổi ngày, văn khấn, tử vi...)",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+
+                        if (filteredTools.isEmpty()) {
+                            Text(
+                                text = "Không tìm thấy tiện ích phù hợp.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            filteredTools.chunked(2).forEach { rowItems ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    rowItems.forEach { tool ->
+                                        Surface(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .clickable { onOpenTool(tool.id) },
+                                            shape = RoundedCornerShape(14.dp),
+                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(34.dp)
+                                                        .clip(CircleShape)
+                                                        .background(tool.tint.copy(alpha = 0.14f)),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Icon(
+                                                        imageVector = tool.icon,
+                                                        contentDescription = tool.title,
+                                                        tint = tool.tint,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                }
+                                                Text(
+                                                    text = tool.title,
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (rowItems.size == 1) {
+                                        Spacer(modifier = Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             // 7-day Good Day Score Chart
             item {
