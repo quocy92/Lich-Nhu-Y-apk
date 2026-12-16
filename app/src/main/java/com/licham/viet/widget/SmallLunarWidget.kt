@@ -84,7 +84,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                 Box(
                     modifier = GlanceModifier
                         .fillMaxWidth()
-                        .height(28.dp)
+                        .height(26.dp)
                         .background(ColorProvider(accentColor)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -102,7 +102,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                 Column(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -110,7 +110,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                         text = weekdayText,
                         style = TextStyle(
                             color = ColorProvider(primaryInk),
-                            fontSize = (12f * scale).sp,
+                            fontSize = (10f * scale).sp,
                             fontWeight = FontWeight.Bold
                         ),
                         maxLines = 1
@@ -121,7 +121,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                     Row(
                         modifier = GlanceModifier
                             .fillMaxWidth()
-                            .padding(horizontal = 4.dp),
+                            .padding(horizontal = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
@@ -139,7 +139,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                             )
                         }
 
-                        Spacer(GlanceModifier.width(4.dp))
+                        Spacer(GlanceModifier.width(2.dp))
 
                         Column(
                             modifier = GlanceModifier.defaultWeight(),
@@ -173,7 +173,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                     Row(
                         modifier = GlanceModifier
                             .fillMaxWidth()
-                            .padding(horizontal = 4.dp),
+                            .padding(horizontal = 2.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -181,19 +181,19 @@ class SmallLunarWidget : GlanceAppWidget() {
                             text = "ÂL",
                             style = TextStyle(
                                 color = ColorProvider(primaryInk),
-                                fontSize = (13f * scale).sp,
+                                fontSize = (12f * scale).sp,
                                 fontWeight = FontWeight.Medium
                             ),
                             maxLines = 1
                         )
 
-                        Spacer(GlanceModifier.width(8.dp))
+                        Spacer(GlanceModifier.width(2.dp))
 
                         Text(
                             text = lunarMonthDayText,
                             style = TextStyle(
                                 color = ColorProvider(accentColor),
-                                fontSize = (16f * scale).sp,
+                                fontSize = (14f * scale).sp,
                                 fontWeight = FontWeight.Bold
                             ),
                             maxLines = 1
