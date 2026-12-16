@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -108,7 +107,7 @@ fun defaultUtilityTools(): List<UtilityToolItem> = listOf(
     UtilityToolItem("zodiac_12", "12 Cung Hoàng Đạo", "Tiện Ích Phổ Biến", Icons.Outlined.AutoAwesome, Color(0xFF3949AB)),
     UtilityToolItem("tu_vi_chart", "Lá Số Tử Vi", "Tiện Ích Phổ Biến", Icons.Outlined.SelfImprovement, Color(0xFF2E7D32), ToolBadge.HOT),
     UtilityToolItem("baby_naming", "Đặt Tên Cho Con", "Tiện Ích Phổ Biến", Icons.Outlined.ChildCare, Color(0xFF00897B), ToolBadge.NEW),
-    UtilityToolItem("daily_horoscope", "Bản Tin Tử Vi", "Tiện Ích Phổ Biến", Icons.Outlined.ArticleIcon(), Color(0xFF5E35B1)),
+    UtilityToolItem("daily_horoscope", "Bản Tin Tử Vi", "Tiện Ích Phổ Biến", Icons.Outlined.Description, Color(0xFF5E35B1)),
 
     // Lịch Và Sự Kiện
     UtilityToolItem("event_month_cal", "Lịch Tháng", "Lịch Và Sự Kiện", Icons.Outlined.CalendarMonth, BrandGreen),
@@ -157,9 +156,6 @@ fun defaultUtilityTools(): List<UtilityToolItem> = listOf(
 )
 
 @Composable
-private fun Icons.Outlined.ArticleIcon(): ImageVector = Icons.Outlined.Description
-
-@Composable
 fun UtilitiesSection(
     tools: List<UtilityToolItem>,
     onToolClick: (UtilityToolItem) -> Unit,
@@ -201,7 +197,6 @@ fun UtilitiesSection(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Thanh tìm kiếm công cụ
         item(key = "search_bar") {
             Row(
                 modifier = Modifier
@@ -265,7 +260,6 @@ fun UtilitiesSection(
             }
         }
 
-        // Dải thẻ lọc danh mục ngang
         item(key = "category_chips") {
             Row(
                 modifier = Modifier
