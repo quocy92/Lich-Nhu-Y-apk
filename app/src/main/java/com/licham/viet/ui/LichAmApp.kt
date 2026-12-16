@@ -58,8 +58,10 @@ fun LichAmApp(repository: AppRepository) {
 
     val navigateToTool: (String) -> Unit = { route ->
         when {
-            route == "date_converter" -> navController.navigate("tool/date_converter")
-            route.startsWith("good_days") -> {
+            route == "date_converter" || route == "convert_date" -> {
+                navController.navigate("tool/date_converter")
+            }
+            route.startsWith("good_days") || route == "good_bad_days" -> {
                 val purpose = route.substringAfter(":", "Tất cả")
                 navController.navigate("tool/good_days/$purpose")
             }
@@ -126,8 +128,7 @@ fun LichAmApp(repository: AppRepository) {
             }
             composable("utilities") {
                 UtilitiesScreen(
-                    onOpenTool = navigateToTool,
-                    onOpenEventsTab = navigateToEvents
+                    onOpenTool = navigateToTool
                 )
             }
             composable("profile") {
