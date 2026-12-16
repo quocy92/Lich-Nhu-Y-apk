@@ -3,7 +3,6 @@ package com.licham.viet.ui
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
@@ -33,7 +32,6 @@ import com.licham.viet.ui.screens.HomeScreen
 import com.licham.viet.ui.screens.LoBanRulerScreen
 import com.licham.viet.ui.screens.ProfileScreen
 import com.licham.viet.ui.screens.SettingsScreen
-import com.licham.viet.ui.screens.UtilitiesScreen
 import java.time.LocalDate
 
 private data class BottomNavTab(
@@ -48,7 +46,6 @@ fun LichAmApp(repository: AppRepository) {
     val tabs = listOf(
         BottomNavTab("home", "Trang chủ", Icons.Rounded.Home),
         BottomNavTab("events", "Sự kiện", Icons.Rounded.Event),
-        BottomNavTab("utilities", "Tiện ích", Icons.Rounded.GridView),
         BottomNavTab("profile", "Cá nhân", Icons.Rounded.Person)
     )
 
@@ -170,11 +167,6 @@ fun LichAmApp(repository: AppRepository) {
                 EventsScreen(
                     repository = repository,
                     onOpenDayDetail = { date -> navController.navigate("day_detail/$date") }
-                )
-            }
-            composable("utilities") {
-                UtilitiesScreen(
-                    onOpenTool = navigateToTool
                 )
             }
             composable("profile") {
