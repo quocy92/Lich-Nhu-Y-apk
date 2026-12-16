@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -84,7 +83,7 @@ fun HomeScreen(
     repository: AppRepository,
     onOpenDayDetail: (LocalDate) -> Unit,
     onOpenTool: (String) -> Unit,
-    onOpenEventsTab: () -> Unit
+    onOpenEventsTab: () -> Unit = {}
 ) {
     val selectedDate = repository.selectedDate
     val details = remember(selectedDate) { LunarCalendarEngine.getDayDetails(selectedDate) }
@@ -160,7 +159,6 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Top bar month selector + jump to today
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -207,7 +205,6 @@ fun HomeScreen(
                 }
             }
 
-            // Expandable Month Calendar
             item {
                 AnimatedVisibility(visible = showMonthCalendar) {
                     Card(
@@ -244,7 +241,6 @@ fun HomeScreen(
                 }
             }
 
-            // Hero Solar & Lunar Card
             item {
                 Card(
                     shape = RoundedCornerShape(24.dp),
@@ -348,7 +344,6 @@ fun HomeScreen(
                             }
                         }
 
-                        // Lunar & Can Chi section
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -444,7 +439,6 @@ fun HomeScreen(
                 }
             }
 
-            // Search + 4 basic quick utilities
             item {
                 Card(
                     shape = RoundedCornerShape(20.dp),
@@ -550,7 +544,6 @@ fun HomeScreen(
                 }
             }
 
-            // 7-day Good Day Score Chart
             item {
                 Card(
                     shape = RoundedCornerShape(20.dp),
@@ -611,7 +604,6 @@ fun HomeScreen(
                 }
             }
 
-            // Upcoming Holidays
             item {
                 Card(
                     shape = RoundedCornerShape(20.dp),
@@ -663,7 +655,6 @@ fun HomeScreen(
                 }
             }
 
-            // Daily Horoscope Card
             item {
                 Card(
                     shape = RoundedCornerShape(20.dp),
