@@ -2,6 +2,7 @@ package com.licham.viet
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,6 +15,7 @@ import com.licham.viet.data.AppBgPreset
 import com.licham.viet.data.AppColorPreset
 import com.licham.viet.data.AppRepository
 import com.licham.viet.data.ThemePreference
+import com.licham.viet.reminder.EventReminderScheduler
 import com.licham.viet.ui.LichAmApp
 import com.licham.viet.ui.theme.LichAmTheme
 
@@ -26,10 +28,17 @@ class MainActivity : ComponentActivity() {
             // Đã xử lý yêu cầu quyền vị trí
         }
 
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+            // Đã xử lý yêu cầu quyền thông báo (Android 13+)
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        runCatching { EventReminderScheduler.createNotificationChannel(this) }
+        runCatching { requestNotificationPermissionIfNeeded() }
         runCatching { requestLocationPermissionIfNeeded() }
         runCatching { MidnightWidgetAlarmReceiver.scheduleNextMidnight(this) }
 
@@ -76,6 +85,19 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         if (::updateChecker.isInitialized) {
             runCatching { updateChecker.resumePendingDownloadIfPermitted() }
+        }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val isGranted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (!isGranted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
         }
     }
 
