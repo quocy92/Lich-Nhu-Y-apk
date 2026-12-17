@@ -47,12 +47,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.licham.viet.data.AppRepository
 import com.licham.viet.data.EventCategory
 import com.licham.viet.data.LunarCalendarEngine
+import com.licham.viet.reminder.EventReminderScheduler
 import com.licham.viet.ui.theme.CoralAlert
 import com.licham.viet.ui.theme.EmeraldPrimary
 import java.time.LocalDate
@@ -64,6 +66,7 @@ fun EventsScreen(
     repository: AppRepository,
     onOpenDayDetail: (LocalDate) -> Unit
 ) {
+    val context = LocalContext.current
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Tất cả", "Ngày giỗ", "Ngày sinh nhật")
     var showAddDialog by remember { mutableStateOf(false) }
@@ -179,7 +182,12 @@ fun EventsScreen(
                                         )
                                     }
                                 }
-                                IconButton(onClick = { repository.removeEvent(event.id) }) {
+                                IconButton(
+                                    onClick = {
+                                        EventReminderScheduler.cancelReminder(context, event.id.hashCode())
+                                        repository.removeEvent(event.id)
+                                    }
+                                ) {
                                     Icon(Icons.Rounded.Delete, contentDescription = "Xóa", tint = CoralAlert)
                                 }
                             }
@@ -267,6 +275,25 @@ fun EventsScreen(
                     note = note,
                     date = solar,
                     isLunar = isLunar
+                )
+
+                val createdEvent = repository.customEvents.lastOrNull {
+                    it.title == title && it.solarDate == solar
+                }
+                val reminderId = createdEvent?.id?.hashCode() ?: "$title-$solar".hashCode()
+                val lunar = LunarCalendarEngine.convertSolar2Lunar(solar)
+                val dateLabel = if (isLunar) {
+                    "$day/$month/$year ÂL (${solar.dayOfMonth}/${solar.monthValue}/${solar.year} DL)"
+                } else {
+                    "${solar.dayOfMonth}/${solar.monthValue}/${solar.year} DL (${lunar.day}/${lunar.month} ÂL)"
+                }
+
+                EventReminderScheduler.scheduleReminder(
+                    context = context,
+                    notificationId = reminderId,
+                    triggerAt = solar.atTime(7, 30),
+                    title = "Nhắc ${cat.label}: $title",
+                    message = if (note.isNotBlank()) "$dateLabel • $note" else "Ngày $dateLabel"
                 )
                 showAddDialog = false
             }
