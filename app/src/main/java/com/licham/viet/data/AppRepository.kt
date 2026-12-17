@@ -9,6 +9,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.licham.viet.WidgetSync
+import com.licham.viet.reminder.EventReminderScheduler
+import org.json.JSONArray
+import org.json.JSONObject
 import java.time.LocalDate
 import java.util.UUID
 
@@ -110,6 +113,10 @@ class AppRepository(context: Context) {
 
     val savedDates = mutableStateListOf<LocalDate>()
     val customEvents = mutableStateListOf<CustomEvent>()
+
+    init {
+        loadSavedEvents()
+    }
 
     var gieoQueStreak by mutableIntStateOf(
         safeGetInt(KEY_GIEO_QUE_STREAK, 0)
@@ -218,6 +225,85 @@ class AppRepository(context: Context) {
         runCatching { WidgetSync.refreshAllNow(appContext) }
     }
 
+    private fun persistEvents() {
+        val array = JSONArray()
+        customEvents.forEach { ev ->
+            val obj = JSONObject().apply {
+                put("id", ev.id)
+                put("title", ev.title)
+                put("solarEpochDay", ev.solarDate.toEpochDay())
+                put("category", ev.category.name)
+                put("note", ev.note)
+                put("isLunar", ev.isLunar)
+            }
+            array.put(obj)
+        }
+        prefs.edit().putString(KEY_CUSTOM_EVENTS_JSON, array.toString()).apply()
+    }
+
+    private fun loadSavedEvents() {
+        val raw = safeGetString(KEY_CUSTOM_EVENTS_JSON, "")
+        if (raw.isBlank()) return
+        runCatching {
+            val array = JSONArray(raw)
+            val loaded = mutableListOf<CustomEvent>()
+            for (i in 0 until array.length()) {
+                val obj = array.optJSONObject(i) ?: continue
+                val id = obj.optString("id").ifBlank { UUID.randomUUID().toString() }
+                val title = obj.optString("title").trim()
+                if (title.isBlank()) continue
+                val epochDay = obj.optLong("solarEpochDay", LocalDate.now().toEpochDay())
+                val solar = LocalDate.ofEpochDay(epochDay)
+                val catName = obj.optString("category", EventCategory.CA_NHAN.name)
+                val category = EventCategory.entries.firstOrNull { it.name == catName }
+                    ?: EventCategory.CA_NHAN
+                val note = obj.optString("note", "")
+                val isLunar = obj.optBoolean("isLunar", false)
+                loaded.add(
+                    CustomEvent(
+                        id = id,
+                        title = title,
+                        solarDate = solar,
+                        date = solar,
+                        category = category,
+                        note = note,
+                        isLunar = isLunar
+                    )
+                )
+            }
+            customEvents.clear()
+            customEvents.addAll(loaded)
+        }
+    }
+
+    private fun scheduleEventReminder(event: CustomEvent) {
+        val lunar = LunarCalendarEngine.convertSolar2Lunar(event.solarDate)
+        val dateText = if (event.isLunar) {
+            "${lunar.day}/${lunar.month}/${lunar.year} ÂL (${event.solarDate.dayOfMonth}/${event.solarDate.monthValue}/${event.solarDate.year} DL)"
+        } else {
+            "${event.solarDate.dayOfMonth}/${event.solarDate.monthValue}/${event.solarDate.year} DL (${lunar.day}/${lunar.month} ÂL)"
+        }
+        val body = if (event.note.isNotBlank()) "$dateText • ${event.note}" else "Ngày $dateText"
+
+        runCatching {
+            EventReminderScheduler.scheduleReminder(
+                context = appContext,
+                notificationId = event.id.hashCode(),
+                triggerAt = event.solarDate.atTime(7, 30),
+                title = "Nhắc ${event.category.label}: ${event.title}",
+                message = body
+            )
+        }
+    }
+
+    fun resyncAllReminders() {
+        loadSavedEvents()
+        val today = LocalDate.now()
+        customEvents
+            .filter { !it.solarDate.isBefore(today) }
+            .forEach { scheduleEventReminder(it) }
+    }
+
     fun updateTheme(value: Any) {
         val raw = when (value) {
             is ThemePreference -> value.name
@@ -314,16 +400,17 @@ class AppRepository(context: Context) {
     ) {
         if (title.isBlank()) return
         val resolvedDate = if (date != solarDate) date else solarDate
-        customEvents.add(
-            CustomEvent(
-                title = title.trim(),
-                solarDate = resolvedDate,
-                date = resolvedDate,
-                category = category,
-                note = note.trim(),
-                isLunar = isLunar
-            )
+        val newEvent = CustomEvent(
+            title = title.trim(),
+            solarDate = resolvedDate,
+            date = resolvedDate,
+            category = category,
+            note = note.trim(),
+            isLunar = isLunar
         )
+        customEvents.add(newEvent)
+        persistEvents()
+        scheduleEventReminder(newEvent)
     }
 
     fun addEvent(
@@ -349,7 +436,14 @@ class AppRepository(context: Context) {
     }
 
     fun removeEvent(id: String) {
+        val targets = customEvents.filter { it.id == id }
+        targets.forEach { ev ->
+            runCatching {
+                EventReminderScheduler.cancelReminder(appContext, ev.id.hashCode())
+            }
+        }
         customEvents.removeAll { it.id == id }
+        persistEvents()
     }
 
     fun updateProfile(profile: UserProfile) {
@@ -388,6 +482,11 @@ class AppRepository(context: Context) {
     }
 
     fun resetAllData() {
+        customEvents.forEach { ev ->
+            runCatching {
+                EventReminderScheduler.cancelReminder(appContext, ev.id.hashCode())
+            }
+        }
         savedDates.clear()
         customEvents.clear()
         selectedDate = LocalDate.now()
@@ -421,5 +520,6 @@ class AppRepository(context: Context) {
         const val KEY_USER_IS_MALE = "user_is_male"
         const val KEY_USER_LOCATION = "user_location"
         const val KEY_GIEO_QUE_STREAK = "gieo_que_streak"
+        const val KEY_CUSTOM_EVENTS_JSON = "custom_events_json"
     }
 }
