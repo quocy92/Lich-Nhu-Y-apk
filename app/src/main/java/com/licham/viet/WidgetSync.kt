@@ -48,7 +48,7 @@ object WidgetSync {
                 val ids = manager.getAppWidgetIds(component)
                 if (ids.isNotEmpty()) {
                     val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).apply {
-                        component = component
+                       this.component = component
                         putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
                     }
                     context.sendBroadcast(intent)
