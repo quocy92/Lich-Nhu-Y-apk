@@ -64,10 +64,11 @@ fun DayDetailScreen(
     var date by remember { mutableStateOf(initialDate) }
     val details = remember(date) { LunarCalendarEngine.getDayDetails(date) }
     val isSaved = repository.savedDates.contains(date)
-    val userYearCanChi = remember(repository.userProfile.birthDate) {
-        LunarCalendarEngine.getYearCanChi(repository.userProfile.birthDate.year)
+    val birthDate = repository.userProfile.birthDate
+    val userYearCanChi = remember(birthDate) {
+        birthDate?.let { LunarCalendarEngine.getYearCanChi(it.year) }
     }
-
+      
     Scaffold(
         topBar = {
             SubScreenTopBar(
