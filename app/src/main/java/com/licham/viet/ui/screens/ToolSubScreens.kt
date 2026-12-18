@@ -412,7 +412,16 @@ fun GoodDaysFinderScreen(
 fun VanKhanScreen(
     onBack: () -> Unit
 ) {
-    val rawList = remember { VanKhanData.items.toList() }
+    val entries = remember {
+        runCatching {
+            val source = VanKhanData.items as Any
+            when (source) {
+                is Iterable<*> -> source.mapNotNull { it?.toString() }
+                is Array<*> -> source.mapNotNull { it?.toString() }
+                else -> listOf(source.toString())
+            }
+        }.getOrDefault(emptyList())
+    }
     var expandedIndex by remember { mutableStateOf<Int?>(0) }
 
     Scaffold(
@@ -426,13 +435,10 @@ fun VanKhanScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(rawList.size) { index ->
-                val item = rawList[index]
+            items(count = entries.size) { index ->
+                val rawText = entries[index]
                 val isExpanded = expandedIndex == index
-                val rawText = remember(item) { item?.toString().orEmpty() }
-                val lines = remember(rawText) {
-                    rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                }
+                val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
                 val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${index + 1}" }
                 val bodyText = if (lines.size > 1) lines.drop(1).joinToString("\n") else rawText
 
