@@ -412,9 +412,9 @@ fun GoodDaysFinderScreen(
 fun VanKhanScreen(
     onBack: () -> Unit
 ) {
-    val entries = remember {
+    val entries: List<String> = remember {
         runCatching {
-            val source = VanKhanData.items as Any
+            val source: Any = VanKhanData.items
             when (source) {
                 is Iterable<*> -> source.mapNotNull { it?.toString() }
                 is Array<*> -> source.mapNotNull { it?.toString() }
@@ -435,36 +435,37 @@ fun VanKhanScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(entries.size) { index ->
-                val rawText = entries[index]
-                val isExpanded = expandedIndex == index
-                val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${index + 1}" }
-                val bodyText = if (lines.size > 1) lines.drop(1).joinToString("\n") else rawText
+            entries.forEachIndexed { index, rawText ->
+                item(key = index) {
+                    val isExpanded = expandedIndex == index
+                    val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                    val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${index + 1}" }
+                    val bodyText = if (lines.size > 1) lines.drop(1).joinToString("\n") else rawText
 
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { expandedIndex = if (isExpanded) null else index }
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
-                        Text(
-                            text = titleText,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        if (isExpanded) {
-                            Spacer(Modifier.height(4.dp))
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { expandedIndex = if (isExpanded) null else index }
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Text(
-                                text = bodyText,
-                                style = MaterialTheme.typography.bodyMedium,
-                                lineHeight = 22.sp
+                                text = titleText,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
                             )
+                            if (isExpanded) {
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = bodyText,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    lineHeight = 22.sp
+                                )
+                            }
                         }
                     }
                 }
