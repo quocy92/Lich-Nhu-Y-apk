@@ -63,7 +63,7 @@ fun ProfileScreen(
     val lunarBirth = remember(birthDate) {
         birthDate?.let { LunarCalendarEngine.convertSolar2Lunar(it) }
     }
-    val yearCanChi = remember(lunarBirth?.year) {
+    val yearCanChi = remember(birthDate) {
         lunarBirth?.let { LunarCalendarEngine.getYearCanChi(it.year) }
     }
     val batTrach = remember(birthDate, profile.isMale) {
