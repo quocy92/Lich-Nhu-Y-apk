@@ -435,7 +435,7 @@ fun VanKhanScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(count = entries.size) { index ->
+            items(entries.size) { index ->
                 val rawText = entries[index]
                 val isExpanded = expandedIndex == index
                 val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
