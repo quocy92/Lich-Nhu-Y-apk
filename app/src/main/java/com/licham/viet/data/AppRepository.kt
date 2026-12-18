@@ -238,7 +238,7 @@ class AppRepository(context: Context) {
             }
             array.put(obj)
         }
-        prefs.edit().putString(KEY_CUSTOM_EVENTS_JSON, array.toString()).apply()
+        prefs.edit().putString(KEY_CUSTOM_EVENTS_JSON, array.toString()).commit()
     }
 
     private fun loadSavedEvents() {
@@ -311,7 +311,7 @@ class AppRepository(context: Context) {
             else -> value.toString()
         }
         themePreference = raw
-        prefs.edit().putString(KEY_THEME_PREFERENCE, raw).apply()
+        prefs.edit().putString(KEY_THEME_PREFERENCE, raw).commit()
         refreshWidgetsSafely()
     }
 
@@ -324,7 +324,7 @@ class AppRepository(context: Context) {
             else -> 0
         }
         appColorPreset = index
-        prefs.edit().putInt(KEY_COLOR_PRESET, index).apply()
+        prefs.edit().putInt(KEY_COLOR_PRESET, index).commit()
         refreshWidgetsSafely()
     }
 
@@ -337,7 +337,7 @@ class AppRepository(context: Context) {
             else -> 0
         }
         appBgPreset = index
-        prefs.edit().putInt(KEY_BG_PRESET, index).apply()
+        prefs.edit().putInt(KEY_BG_PRESET, index).commit()
         refreshWidgetsSafely()
     }
 
@@ -346,7 +346,7 @@ class AppRepository(context: Context) {
     fun updateAppFontScale(value: Float) {
         val clamped = value.coerceIn(0.85f, 1.35f)
         appFontScale = clamped
-        prefs.edit().putFloat(KEY_FONT_SCALE, clamped).apply()
+        prefs.edit().putFloat(KEY_FONT_SCALE, clamped).commit()
         refreshWidgetsSafely()
     }
 
@@ -359,26 +359,26 @@ class AppRepository(context: Context) {
             else -> 0
         }
         widgetBgPreset = index
-        prefs.edit().putInt(KEY_WIDGET_BG_PRESET, index).apply()
+        prefs.edit().putInt(KEY_WIDGET_BG_PRESET, index).commit()
         refreshWidgetsSafely()
     }
 
     fun updateWidgetFontScale(value: Float) {
         val clamped = value.coerceIn(0.85f, 1.35f)
         widgetFontScale = clamped
-        prefs.edit().putFloat(KEY_WIDGET_FONT_SCALE, clamped).apply()
+        prefs.edit().putFloat(KEY_WIDGET_FONT_SCALE, clamped).commit()
         refreshWidgetsSafely()
     }
 
     fun updateShowCanChiOnWidget(enabled: Boolean) {
         showCanChiOnWidget = enabled
-        prefs.edit().putBoolean(KEY_SHOW_CAN_CHI, enabled).apply()
+        prefs.edit().putBoolean(KEY_SHOW_CAN_CHI, enabled).commit()
         refreshWidgetsSafely()
     }
 
     fun updateShowEventsOnWidget(enabled: Boolean) {
         showEventsOnWidget = enabled
-        prefs.edit().putBoolean(KEY_SHOW_EVENTS, enabled).apply()
+        prefs.edit().putBoolean(KEY_SHOW_EVENTS, enabled).commit()
         refreshWidgetsSafely()
     }
 
