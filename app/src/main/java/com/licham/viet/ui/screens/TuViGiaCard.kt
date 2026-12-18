@@ -46,8 +46,8 @@ import com.licham.viet.ui.theme.CoralAlert
 import java.time.LocalDate
 
 /**
- * Thẻ "Lời khuyên từ Tử Vi Gia": lời khuyên trong ngày + ô nhập để hỏi thêm.
- * Trả lời theo từ khóa (hướng 1), không gọi mạng.
+- Thẻ "Lời khuyên từ Tử Vi Gia": lời khuyên trong ngày + ô nhập để hỏi thêm.
+- Trả lời theo từ khóa (hướng 1), không gọi mạng.
  */
 @Composable
 fun TuViGiaCard(
@@ -56,8 +56,9 @@ fun TuViGiaCard(
     date: LocalDate = LocalDate.now()
 ) {
     val profile = repository.userProfile
-    val advice = remember(date, profile.birthDate, profile.isMale, profile.name) {
-        TuViGiaEngine.dailyAdvice(date, profile.name, profile.birthDate.year, profile.isMale)
+    val birthYear = profile.birthDate?.year ?: 0
+    val advice = remember(date, birthYear, profile.isMale, profile.name) {
+        TuViGiaEngine.dailyAdvice(date, profile.name, birthYear, profile.isMale)
     }
 
     var input by remember { mutableStateOf("") }
@@ -66,7 +67,7 @@ fun TuViGiaCard(
     fun ask(question: String) {
         val q = question.trim()
         if (q.isEmpty()) return
-        val a = TuViGiaEngine.answer(q, date, profile.name, profile.birthDate.year, profile.isMale)
+        val a = TuViGiaEngine.answer(q, date, profile.name, birthYear, profile.isMale)
         chat.add(q to a)
         while (chat.size > 6) chat.removeAt(0)
         input = ""
