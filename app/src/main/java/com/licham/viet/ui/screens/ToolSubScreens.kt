@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -37,6 +39,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,8 +61,6 @@ import com.licham.viet.ui.theme.EmeraldPrimary
 import com.licham.viet.ui.theme.GoldAccent
 import java.time.LocalDate
 import java.time.YearMonth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 
 // 1. Đổi ngày Âm - Dương
 @Composable
@@ -351,55 +352,61 @@ fun GoodDaysFinderScreen(
                 }
             }
 
-            items(evaluatedDays) { (item, eval) ->
-                Card(
-                    onClick = { onOpenDayDetail(item.solarDate) },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(
-                                "${item.weekdayName}, ${item.solarDate.dayOfMonth}/${item.solarDate.monthValue}/${item.solarDate.year}",
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            Text(
-                                "Âm lịch ${item.lunarDate.day}/${item.lunarDate.month} • Ngày ${item.dayCanChi}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = CoralAlert
-                            )
-                            Text(
-                                "${item.truc} • Sao ${item.sao} • ${if (item.isHoangDao) "Hoàng Đạo" else "Bình hòa"}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                "${eval.matchedTask}: ${eval.advice}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (eval.isRecommended) MaterialTheme.colorScheme.primary else CoralAlert
-                            )
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Surface(
-                            color = when {
-                                eval.score >= 70 -> MaterialTheme.colorScheme.primary
-                                eval.score >= 55 -> GoldAccent
-                                else -> CoralAlert
-                            },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text(
-                                "${eval.score}%",
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    for ((dayItem, eval) in evaluatedDays) {
+                        key(dayItem.solarDate) {
+                            Card(
+                                onClick = { onOpenDayDetail(dayItem.solarDate) },
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(14.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(
+                                            "${dayItem.weekdayName}, ${dayItem.solarDate.dayOfMonth}/${dayItem.solarDate.monthValue}/${dayItem.solarDate.year}",
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
+                                        Text(
+                                            "Âm lịch ${dayItem.lunarDate.day}/${dayItem.lunarDate.month} • Ngày ${dayItem.dayCanChi}",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = CoralAlert
+                                        )
+                                        Text(
+                                            "${dayItem.truc} • Sao ${dayItem.sao} • ${if (dayItem.isHoangDao) "Hoàng Đạo" else "Bình hòa"}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            "${eval.matchedTask}: ${eval.advice}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = if (eval.isRecommended) MaterialTheme.colorScheme.primary else CoralAlert
+                                        )
+                                    }
+                                    Spacer(Modifier.width(10.dp))
+                                    Surface(
+                                        color = when {
+                                            eval.score >= 70 -> MaterialTheme.colorScheme.primary
+                                            eval.score >= 55 -> GoldAccent
+                                            else -> CoralAlert
+                                        },
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Text(
+                                            "${eval.score}%",
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -474,6 +481,7 @@ fun VanKhanScreen(
         }
     }
 }
+
 // 4. Lá số tử vi
 @Composable
 fun TuViChartScreen(
