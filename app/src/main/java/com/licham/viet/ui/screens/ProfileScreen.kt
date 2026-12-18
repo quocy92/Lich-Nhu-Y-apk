@@ -267,12 +267,23 @@ fun ProfileScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        val m = (month.toIntOrNull() ?: 1).coerceIn(1, 12)
-                        val y = (year.toIntOrNull() ?: 1992).coerceIn(1920, 2099)
-                        val maxDay = YearMonth.of(y, m).lengthOfMonth()
-                        val d = (day.toIntOrNull() ?: 1).coerceIn(1, maxDay)
                         val cleanName = name.trim().ifBlank { "Người dùng" }
-                        repository.updateProfile(cleanName, LocalDate.of(y, m, d), isMale)
+                        val parsedYear = year.trim().toIntOrNull()
+                        val parsedMonth = month.trim().toIntOrNull()
+                        val parsedDay = day.trim().toIntOrNull()
+            
+                        val resolvedBirthDate = if (parsedYear != null && parsedMonth != null && parsedDay != null) {
+                            val y = parsedYear.coerceIn(1920, 2099)
+                            val m = parsedMonth.coerceIn(1, 12)
+                            val maxDay = YearMonth.of(y, m).lengthOfMonth()
+                            val d = parsedDay.coerceIn(1, maxDay)
+                            LocalDate.of(y, m, d)
+                        } else {
+                            // Giữ ngày sinh hiện tại của hồ sơ (hoặc null nếu bạn đổi UserProfile.birthDate thành LocalDate?)
+                            repository.userProfile.birthDate
+                        }
+            
+                        repository.updateProfile(cleanName, resolvedBirthDate, isMale)
                         showEditDialog = false
                     }
                 ) {
