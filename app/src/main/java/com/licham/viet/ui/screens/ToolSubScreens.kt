@@ -59,7 +59,6 @@ import com.licham.viet.ui.theme.GoldAccent
 import java.time.LocalDate
 import java.time.YearMonth
 import androidx.compose.foundation.lazy.itemsIndexed
-import kotlin.reflect.full.memberProperties
 
 // 1. Đổi ngày Âm - Dương
 @Composable
@@ -413,7 +412,7 @@ fun GoodDaysFinderScreen(
 fun VanKhanScreen(
     onBack: () -> Unit
 ) {
-    val rawList = remember { VanKhanData.items }
+    val rawList = remember { VanKhanData.items.toList() }
     var expandedIndex by remember { mutableStateOf<Int?>(0) }
 
     Scaffold(
@@ -427,26 +426,15 @@ fun VanKhanScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            itemsIndexed(rawList) { index, item ->
+            items(rawList.size) { index ->
+                val item = rawList[index]
                 val isExpanded = expandedIndex == index
-                val titleText = remember(item) {
-                    runCatching { item::class.memberProperties.firstOrNull { it.name == "title" }?.getter?.call(item)?.toString() }
-                        .getOrNull() ?: item.toString().lineSequence().firstOrNull().orEmpty()
+                val rawText = remember(item) { item?.toString().orEmpty() }
+                val lines = remember(rawText) {
+                    rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
                 }
-                val categoryText = remember(item) {
-                    runCatching { item::class.memberProperties.firstOrNull { it.name == "category" }?.getter?.call(item)?.toString() }
-                        .getOrNull().orEmpty()
-                }
-                val occasionText = remember(item) {
-                    runCatching { item::class.memberProperties.firstOrNull { it.name == "occasion" }?.getter?.call(item)?.toString() }
-                        .getOrNull().orEmpty()
-                }
-                val contentText = remember(item) {
-                    runCatching {
-                        val props = item::class.memberProperties.associateBy { it.name }
-                        (props["content"] ?: props["body"] ?: props["text"])?.getter?.call(item)?.toString()
-                    }.getOrNull() ?: item.toString()
-                }
+                val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${index + 1}" }
+                val bodyText = if (lines.size > 1) lines.drop(1).joinToString("\n") else rawText
 
                 Card(
                     shape = RoundedCornerShape(18.dp),
@@ -459,16 +447,18 @@ fun VanKhanScreen(
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        if (categoryText.isNotBlank()) {
-                            Text(categoryText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        }
-                        Text(titleText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        if (occasionText.isNotBlank()) {
-                            Text(occasionText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                        Text(
+                            text = titleText,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                         if (isExpanded) {
                             Spacer(Modifier.height(4.dp))
-                            Text(contentText, style = MaterialTheme.typography.bodyMedium, lineHeight = 22.sp)
+                            Text(
+                                text = bodyText,
+                                style = MaterialTheme.typography.bodyMedium,
+                                lineHeight = 22.sp
+                            )
                         }
                     }
                 }
