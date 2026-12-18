@@ -88,18 +88,22 @@ fun HomeScreen(
     val selectedDate = repository.selectedDate
     val details = remember(selectedDate) { LunarCalendarEngine.getDayDetails(selectedDate) }
     val profile = repository.userProfile
-    val zodiacSign = remember(profile.birthDate) {
-        LunarCalendarEngine.calculateWesternZodiac(profile.birthDate.dayOfMonth, profile.birthDate.monthValue)
+    val birthDate = profile.birthDate
+    val zodiacSign = remember(birthDate) {
+        birthDate?.let {
+            LunarCalendarEngine.calculateWesternZodiac(it.dayOfMonth, it.monthValue)
+        }
     }
-    val userYearCanChi = remember(profile.birthDate) {
-        LunarCalendarEngine.getYearCanChi(profile.birthDate.year)
+    val userYearCanChi = remember(birthDate) {
+        birthDate?.let {
+            LunarCalendarEngine.getYearCanChi(it.year)
+        }
     }
 
     var showMonthCalendar by remember { mutableStateOf(false) }
     var visibleMonth by remember(selectedDate) { mutableStateOf(YearMonth.from(selectedDate)) }
     var aiAnswer by remember { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
-
     val quickTools = remember {
         listOf(
             HomeQuickTool(
