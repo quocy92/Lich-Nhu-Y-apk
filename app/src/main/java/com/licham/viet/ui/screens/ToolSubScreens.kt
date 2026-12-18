@@ -217,7 +217,7 @@ fun DateConverterScreen(
                             IconButton(onClick = { visibleMonth = visibleMonth.minusMonths(1) }) {
                                 Icon(Icons.Rounded.ChevronLeft, contentDescription = null)
                             }
-                            Text("Tháng ${visibleMonth.monthValue} -${visibleMonth.year}", style = MaterialTheme.typography.titleMedium)
+                            Text("Tháng ${visibleMonth.monthValue} - ${visibleMonth.year}", style = MaterialTheme.typography.titleMedium)
                             IconButton(onClick = { visibleMonth = visibleMonth.plusMonths(1) }) {
                                 Icon(Icons.Rounded.ChevronRight, contentDescription = null)
                             }
@@ -288,7 +288,7 @@ fun GoodDaysFinderScreen(
                             IconButton(onClick = { targetMonth = targetMonth.minusMonths(1) }) {
                                 Icon(Icons.Rounded.ChevronLeft, contentDescription = null)
                             }
-                            Text("Tháng ${targetMonth.monthValue} /${targetMonth.year}", style = MaterialTheme.typography.titleMedium)
+                            Text("Tháng ${targetMonth.monthValue} / ${targetMonth.year}", style = MaterialTheme.typography.titleMedium)
                             IconButton(onClick = { targetMonth = targetMonth.plusMonths(1) }) {
                                 Icon(Icons.Rounded.ChevronRight, contentDescription = null)
                             }
@@ -364,5 +364,232 @@ fun GoodDaysFinderScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
-                                "${item.weekdayName},${item.solarDate.dayOfMonth}/${item.solarDate.monthValue}/${item.solarDate.year}",
-                                style = MaterialTheme.typography
+                                "${item.weekdayName}, ${item.solarDate.dayOfMonth}/${item.solarDate.monthValue}/${item.solarDate.year}",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                "Âm lịch ${item.lunarDate.day}/${item.lunarDate.month} • Ngày ${item.dayCanChi}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = CoralAlert
+                            )
+                            Text(
+                                "${item.truc} • Sao ${item.sao} • ${if (item.isHoangDao) "Hoàng Đạo" else "Bình hòa"}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                "${eval.matchedTask}: ${eval.advice}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (eval.isRecommended) MaterialTheme.colorScheme.primary else CoralAlert
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Surface(
+                            color = when {
+                                eval.score >= 70 -> MaterialTheme.colorScheme.primary
+                                eval.score >= 55 -> GoldAccent
+                                else -> CoralAlert
+                            },
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                "${eval.score}%",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 3. Văn Khấn
+@Composable
+fun VanKhanScreen(
+    onBack: () -> Unit
+) {
+    val itemsList = remember { VanKhanData.items }
+    var selectedCategory by remember { mutableStateOf("Tất cả") }
+    var expandedId by remember { mutableStateOf<String?>(itemsList.firstOrNull()?.id) }
+
+    val categories = remember(itemsList) {
+        listOf("Tất cả") + itemsList.map { it.category }.distinct()
+    }
+    val filtered = remember(itemsList, selectedCategory) {
+        if (selectedCategory == "Tất cả") itemsList
+        else itemsList.filter { it.category == selectedCategory }
+    }
+
+    Scaffold(
+        topBar = { SubScreenTopBar(title = "Văn Khấn Cổ Truyền", onBack = onBack) }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(innerPadding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(categories) { cat ->
+                        FilterChip(
+                            selected = selectedCategory == cat,
+                            onClick = { selectedCategory = cat },
+                            label = { Text(cat) }
+                        )
+                    }
+                }
+            }
+
+            items(filtered, key = { it.id }) { prayer ->
+                val isExpanded = expandedId == prayer.id
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { expandedId = if (isExpanded) null else prayer.id }
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(prayer.category, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(prayer.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        if (prayer.occasion.isNotBlank()) {
+                            Text(prayer.occasion, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (isExpanded) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(prayer.content, style = MaterialTheme.typography.bodyMedium, lineHeight = 22.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 4. Lá số tử vi
+@Composable
+fun TuViChartScreen(
+    repository: AppRepository,
+    onBack: () -> Unit
+) {
+    val profile = repository.userProfile
+    val birthDate = profile.birthDate
+
+    var dayText by remember(birthDate) { mutableStateOf(birthDate?.dayOfMonth?.toString().orEmpty()) }
+    var monthText by remember(birthDate) { mutableStateOf(birthDate?.monthValue?.toString().orEmpty()) }
+    var yearText by remember(birthDate) { mutableStateOf(birthDate?.year?.toString().orEmpty()) }
+    var isMale by remember(profile.isMale) { mutableStateOf(profile.isMale) }
+
+    val parsedDate = remember(dayText, monthText, yearText) {
+        val d = dayText.toIntOrNull()
+        val m = monthText.toIntOrNull()
+        val y = yearText.toIntOrNull()
+        if (d != null && m != null && y != null && y in 1920..2099 && m in 1..12) {
+            val safeDay = d.coerceIn(1, YearMonth.of(y, m).lengthOfMonth())
+            LocalDate.of(y, m, safeDay)
+        } else {
+            null
+        }
+    }
+
+    val lunarBirth = remember(parsedDate) {
+        parsedDate?.let { LunarCalendarEngine.convertSolar2Lunar(it) }
+    }
+    val yearCanChi = remember(lunarBirth) {
+        lunarBirth?.let { LunarCalendarEngine.getYearCanChi(it.year) }
+    }
+    val batTrach = remember(parsedDate, isMale) {
+        parsedDate?.let { LunarCalendarEngine.calculateBatTrach(it.year, isMale) }
+    }
+    val zodiac = remember(parsedDate) {
+        parsedDate?.let { LunarCalendarEngine.calculateWesternZodiac(it.dayOfMonth, it.monthValue) }
+    }
+
+    Scaffold(
+        topBar = { SubScreenTopBar(title = "Lá Số Tử Vi", onBack = onBack) }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(innerPadding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            item {
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Thông tin lập lá số", style = MaterialTheme.typography.titleMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = dayText,
+                                onValueChange = { dayText = it.filter(Char::isDigit).take(2) },
+                                label = { Text("Ngày") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                            OutlinedTextField(
+                                value = monthText,
+                                onValueChange = { monthText = it.filter(Char::isDigit).take(2) },
+                                label = { Text("Tháng") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                            OutlinedTextField(
+                                value = yearText,
+                                onValueChange = { yearText = it.filter(Char::isDigit).take(4) },
+                                label = { Text("Năm") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1.3f)
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = isMale, onClick = { isMale = true }, label = { Text("Nam") })
+                            FilterChip(selected = !isMale, onClick = { isMale = false }, label = { Text("Nữ") })
+                        }
+                    }
+                }
+            }
+
+            item {
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (parsedDate != null && lunarBirth != null && batTrach != null) {
+                            Text("Hồ sơ: ${profile.name.ifBlank { "Người dùng" }}", style = MaterialTheme.typography.titleMedium)
+                            Text("Dương lịch: ${parsedDate.dayOfMonth}/${parsedDate.monthValue}/${parsedDate.year}")
+                            Text(
+                                "Âm lịch: ${lunarBirth.day}/${lunarBirth.month}/${lunarBirth.year} • Tuổi ${yearCanChi.orEmpty()}",
+                                color = CoralAlert,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text("Nạp âm / Mệnh: ${batTrach.napAm}")
+                            Text("Cung Phi: ${batTrach.cungPhi}")
+                            Text("Cung hoàng đạo: ${zodiac.orEmpty()}")
+                        } else {
+                            Text(
+                                "Chưa có đủ ngày sinh hợp lệ để lập lá số. Hãy nhập Ngày / Tháng / Năm ở trên hoặc cập nhật trong Hồ sơ.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
