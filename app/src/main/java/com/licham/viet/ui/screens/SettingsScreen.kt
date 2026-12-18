@@ -56,6 +56,7 @@ import com.licham.viet.ui.components.SubScreenTopBar
 import com.licham.viet.widget.LargeMonthWidget
 import com.licham.viet.widget.MediumWeekWidget
 import com.licham.viet.widget.SmallLunarWidget
+import com.licham.viet.widget.TinyLunarWidget
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -92,6 +93,7 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
     val syncWidgets: () -> Unit = {
         WidgetSync.refreshAllNow(context)
         scope.launch {
+            runCatching { TinyLunarWidget().updateAll(context) }
             runCatching { SmallLunarWidget().updateAll(context) }
             runCatching { MediumWeekWidget().updateAll(context) }
             runCatching { LargeMonthWidget().updateAll(context) }
@@ -99,7 +101,6 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // 1. App Appearance Card
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -210,7 +211,6 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
             }
         }
 
-        // 2. App Font Size Card
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -254,7 +254,6 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
             }
         }
 
-        // 3. Widget Customization Card (Background + Font Size + Live Preview)
         Card(
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -336,7 +335,6 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
                     }
                 }
 
-                // Live Preview of Widget Style
                 val today = LocalDate.now()
                 val details = LunarCalendarEngine.getDayDetails(today)
                 val activeWidgetBg = repository.currentWidgetBgPreset

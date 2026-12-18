@@ -27,6 +27,8 @@ import com.licham.viet.ui.screens.GoodDaysFinderScreen
 import com.licham.viet.ui.screens.HomeScreen
 import com.licham.viet.ui.screens.ProfileScreen
 import com.licham.viet.ui.screens.SettingsScreen
+import com.licham.viet.ui.screens.TuViChartScreen
+import com.licham.viet.ui.screens.VanKhanScreen
 import java.time.LocalDate
 
 private data class BottomNavTab(
@@ -58,22 +60,13 @@ fun LichAmApp(repository: AppRepository) {
 
     val navigateToTool: (String) -> Unit = { route ->
         when (route) {
-            // 1. Đổi ngày Âm - Dương
             "date_converter", "convert_date", "life_convert_date" -> {
                 navController.navigate("tool/date_converter")
             }
-
-            // 2. Lịch tháng / Lịch năm / Sự kiện / Nhắc ngày giỗ
             "month_calendar", "event_month_cal", "year_calendar", "events_list", "anniversary_reminder" -> {
                 navigateToEvents()
             }
-
-        
-            // 4. Cài đặt
             "settings" -> navController.navigate("tool/settings")
-
-            
-            // 6. Các công cụ Xem Ngày Tốt theo mục đích
             "good_bad_days" -> navController.navigate("tool/good_days/Tất cả")
             "wedding", "engagement" -> navController.navigate("tool/good_days/Kết hôn")
             "groundbreaking" -> navController.navigate("tool/good_days/Động thổ")
@@ -87,8 +80,6 @@ fun LichAmApp(repository: AppRepository) {
             "reburial", "move_altar", "setup_altar", "star_worship", "peace_prayer" -> {
                 navController.navigate("tool/good_days/Tất cả")
             }
-
-            // 7. Các công cụ Tử Vi / Văn Khấn / Hoàng Đạo / Đặt Tên / Xem Tuổi
             "tu_vi", "tu_vi_chart", "astro_tu_vi", "daily_horoscope", "elder_sage" -> {
                 navController.navigate("tool/astro/tu_vi")
             }
@@ -97,8 +88,6 @@ fun LichAmApp(repository: AppRepository) {
             "van_khan", "prayers", "life_prayers" -> navController.navigate("tool/astro/van_khan")
             "baby_name", "baby_naming", "life_baby_naming" -> navController.navigate("tool/astro/baby_name")
             "age_compatibility" -> navController.navigate("tool/astro/compatibility")
-
-            // 8. Hỗ trợ các route động từ HomeScreen (dạng good_days:xxx hoặc feng_shui:xxx)
             else -> when {
                 route.startsWith("good_days") -> {
                     val purpose = route.substringAfter(":", "Tất cả")
@@ -183,13 +172,28 @@ fun LichAmApp(repository: AppRepository) {
                     onOpenDayDetail = { date -> navController.navigate("day_detail/$date") },
                     onBack = { navController.popBackStack() }
                 )
-            }           
+            }
+            composable("tool/astro/{section}") { backStack ->
+                when (backStack.arguments?.getString("section")) {
+                    "van_khan", "prayers", "life_prayers" -> VanKhanScreen(
+                        onBack = { navController.popBackStack() }
+                    )
+                    "tu_vi", "tu_vi_chart", "astro_tu_vi", "daily_horoscope", "elder_sage" -> TuViChartScreen(
+                        repository = repository,
+                        onBack = { navController.popBackStack() }
+                    )
+                    else -> TuViChartScreen(
+                        repository = repository,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+            }
             composable("tool/settings") {
                 SettingsScreen(
                     repository = repository,
                     onBack = { navController.popBackStack() }
                 )
-            }            
+            }
         }
     }
 }
