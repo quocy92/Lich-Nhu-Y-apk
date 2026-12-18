@@ -67,11 +67,11 @@ enum class EventCategory(val label: String) {
 
 data class UserProfile(
     val name: String = "Người dùng",
-    val birthDate: LocalDate = LocalDate.of(1992, 1, 1),
+    val birthDate: LocalDate? = null,
     val isMale: Boolean = true,
     val locationName: String = "Hà Tĩnh"
 ) {
-    val birthYear: Int get() = birthDate.year
+    val birthYear: Int? get() = birthDate?.year
     val gender: String get() = if (isMale) "Nam" else "Nữ"
 }
 
@@ -99,16 +99,7 @@ class AppRepository(context: Context) {
 
     var selectedDate by mutableStateOf(LocalDate.now())
 
-    var userProfile by mutableStateOf(
-        UserProfile(
-            name = safeGetString(KEY_USER_NAME, "Người dùng"),
-            birthDate = LocalDate.ofEpochDay(
-                safeGetLong(KEY_USER_BIRTH_EPOCH, LocalDate.of(1992, 1, 1).toEpochDay())
-            ),
-            isMale = safeGetBoolean(KEY_USER_IS_MALE, true),
-            locationName = safeGetString(KEY_USER_LOCATION, "Hà Tĩnh")
-        )
-    )
+    var userProfile by mutableStateOf(loadUserProfile())
         private set
 
     val savedDates = mutableStateListOf<LocalDate>()
@@ -197,6 +188,21 @@ class AppRepository(context: Context) {
 
     val currentWidgetBgPreset: WidgetBgPreset
         get() = WidgetBgPreset.entries.getOrElse(widgetBgPreset) { WidgetBgPreset.LIGHT }
+
+    private fun loadUserProfile(): UserProfile {
+        val epochDay = safeGetLong(KEY_USER_BIRTH_EPOCH, UNSET_BIRTH_EPOCH)
+        val birthDate = if (epochDay == UNSET_BIRTH_EPOCH) {
+            null
+        } else {
+            runCatching { LocalDate.ofEpochDay(epochDay) }.getOrNull()
+        }
+        return UserProfile(
+            name = safeGetString(KEY_USER_NAME, "Người dùng"),
+            birthDate = birthDate,
+            isMale = safeGetBoolean(KEY_USER_IS_MALE, true),
+            locationName = safeGetString(KEY_USER_LOCATION, "Hà Tĩnh")
+        )
+    }
 
     private fun safeGetString(key: String, default: String): String =
         runCatching { prefs.getString(key, default) ?: default }.getOrDefault(default)
@@ -450,15 +456,15 @@ class AppRepository(context: Context) {
         userProfile = profile
         prefs.edit()
             .putString(KEY_USER_NAME, profile.name)
-            .putLong(KEY_USER_BIRTH_EPOCH, profile.birthDate.toEpochDay())
+            .putLong(KEY_USER_BIRTH_EPOCH, profile.birthDate?.toEpochDay() ?: UNSET_BIRTH_EPOCH)
             .putBoolean(KEY_USER_IS_MALE, profile.isMale)
             .putString(KEY_USER_LOCATION, profile.locationName)
-            .apply()
+            .commit()
     }
 
     fun updateProfile(
         name: String,
-        birthDate: LocalDate = userProfile.birthDate,
+        birthDate: LocalDate? = userProfile.birthDate,
         isMale: Boolean = userProfile.isMale,
         locationName: String = userProfile.locationName
     ) {
@@ -492,7 +498,7 @@ class AppRepository(context: Context) {
         selectedDate = LocalDate.now()
         lastQueResult = null
         gieoQueStreak = 0
-        prefs.edit().clear().apply()
+        prefs.edit().clear().commit()
         userProfile = UserProfile()
         themePreference = ThemePreference.DEFAULT.name
         appColorPreset = 0
@@ -507,6 +513,7 @@ class AppRepository(context: Context) {
 
     companion object {
         const val PREFS_NAME = "lich_nhu_y_prefs"
+        const val UNSET_BIRTH_EPOCH = Long.MIN_VALUE
         const val KEY_THEME_PREFERENCE = "theme_preference"
         const val KEY_COLOR_PRESET = "color_preset"
         const val KEY_BG_PRESET = "bg_preset"
