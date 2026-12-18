@@ -434,36 +434,51 @@ fun VanKhanScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            entries.forEachIndexed { index, rawText ->
-                item(key = "vankhan_$index") {
-                    val isExpanded = expandedIndex == index
-                    val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                    val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${index + 1}" }
-                    val bodyText = if (lines.size > 1) lines.drop(1).joinToString("\n") else rawText
-
+            if (entries.isEmpty()) {
+                item(key = "vankhan_empty") {
                     Card(
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { expandedIndex = if (isExpanded) null else index }
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        Text(
+                            text = "Chưa có dữ liệu văn khấn.",
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            } else {
+                entries.forEachIndexed { index, rawText ->
+                    item(key = "vankhan_$index") {
+                        val isExpanded = expandedIndex == index
+                        val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                        val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${index + 1}" }
+                        val bodyText = if (lines.size > 1) lines.drop(1).joinToString("\n") else rawText
+
+                        Card(
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                         ) {
-                            Text(
-                                text = titleText,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            if (isExpanded) {
-                                Spacer(Modifier.height(4.dp))
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { expandedIndex = if (isExpanded) null else index }
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
                                 Text(
-                                    text = bodyText,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    lineHeight = 22.sp
+                                    text = titleText,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
                                 )
+                                if (isExpanded) {
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        text = bodyText,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        lineHeight = 22.sp
+                                    )
+                                }
                             }
                         }
                     }
@@ -472,7 +487,6 @@ fun VanKhanScreen(
         }
     }
 }
-
 // 4. Lá số tử vi
 @Composable
 fun TuViChartScreen(
