@@ -434,38 +434,36 @@ fun VanKhanScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (index in entries.indices) {
+            items(count = entries.size, key = { index -> "vankhan_$index" }) { index ->
                 val rawText = entries[index]
-                item(key = "vankhan_$index") {
-                    val isExpanded = expandedIndex == index
-                    val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                    val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${index + 1}" }
-                    val bodyText = if (lines.size > 1) lines.drop(1).joinToString("\n") else rawText
+                val isExpanded = expandedIndex == index
+                val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${index + 1}" }
+                val bodyText = if (lines.size > 1) lines.drop(1).joinToString("\n") else rawText
         
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { expandedIndex = if (isExpanded) null else index }
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { expandedIndex = if (isExpanded) null else index }
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
+                        Text(
+                            text = titleText,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (isExpanded) {
+                            Spacer(Modifier.height(4.dp))
                             Text(
-                                text = titleText,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            if (isExpanded) {
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = bodyText,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    lineHeight = 22.sp
-                                )
-                    }
+                                text = bodyText,
+                                style = MaterialTheme.typography.bodyMedium,
+                                lineHeight = 22.sp
+                    )
                 }
             }
         }
