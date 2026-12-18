@@ -676,13 +676,18 @@ fun HomeScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = GoldAccent)
                             Spacer(Modifier.width(8.dp))
+                            val zodiacLabel = zodiacSign ?: "Chưa rõ cung"
+                            val ageLabel = userYearCanChi?.let { " • Tuổi $it" }.orEmpty()
                             Text(
-                                text = "$zodiacSign • Tuổi $userYearCanChi",
+                                text = "$zodiacLabel$ageLabel",
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
                         Text(
-                            text = LunarCalendarEngine.getZodiacHoroscope(zodiacSign, selectedDate),
+                            text = LunarCalendarEngine.getZodiacHoroscope(
+                                zodiacSign ?: "Bạch Dương",
+                                selectedDate
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -695,7 +700,7 @@ fun HomeScreen(
     if (aiAnswer != null) {
         AlertDialog(
             onDismissRequest = { aiAnswer = null },
-            title = { Text("Lời khuyên từ Thầy Lão Đại") },
+            title = { Text("Lời khuyên từ Tử Vi Gia") },
             text = { Text(aiAnswer ?: "") },
             confirmButton = {
                 Button(
