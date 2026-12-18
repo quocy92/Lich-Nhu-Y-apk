@@ -58,20 +58,21 @@ fun ProfileScreen(
     onOpenDayDetail: (LocalDate) -> Unit
 ) {
     val profile = repository.userProfile
-    val lunarBirth = remember(profile.birthDate) {
-        LunarCalendarEngine.convertSolar2Lunar(profile.birthDate)
+    val birthDate = profile.birthDate
+
+    val lunarBirth = remember(birthDate) {
+        birthDate?.let { LunarCalendarEngine.convertSolar2Lunar(it) }
     }
-    val yearCanChi = remember(lunarBirth.year) {
-        LunarCalendarEngine.getYearCanChi(lunarBirth.year)
+    val yearCanChi = remember(lunarBirth?.year) {
+        lunarBirth?.let { LunarCalendarEngine.getYearCanChi(it.year) }
     }
-    val batTrach = remember(profile) {
-        LunarCalendarEngine.calculateBatTrach(profile.birthDate.year, profile.isMale)
+    val batTrach = remember(birthDate, profile.isMale) {
+        birthDate?.let { LunarCalendarEngine.calculateBatTrach(it.year, profile.isMale) }
     }
-    val zodiac = remember(profile.birthDate) {
-        LunarCalendarEngine.calculateWesternZodiac(
-            profile.birthDate.dayOfMonth,
-            profile.birthDate.monthValue
-        )
+    val zodiac = remember(birthDate) {
+        birthDate?.let {
+            LunarCalendarEngine.calculateWesternZodiac(it.dayOfMonth, it.monthValue)
+        }
     }
 
     var showEditDialog by remember { mutableStateOf(false) }
@@ -128,8 +129,11 @@ fun ProfileScreen(
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
                                 )
+                                val birthLabel = birthDate?.let {
+                                    "${it.dayOfMonth}/${it.monthValue}/${it.year}"
+                                } ?: "Chưa cập nhật ngày sinh"
                                 Text(
-                                    text = "${profile.birthDate.dayOfMonth}/${profile.birthDate.monthValue}/${profile.birthDate.year} • ${if (profile.isMale) "Nam" else "Nữ"}",
+                                    text = "$birthLabel • ${if (profile.isMale) "Nam" else "Nữ"}",
                                     color = Color.White.copy(alpha = 0.85f),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
@@ -144,28 +148,36 @@ fun ProfileScreen(
                         }
                     }
 
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "Ngày sinh âm lịch: ${lunarBirth.day}/${lunarBirth.month} năm $yearCanChi",
-                        color = Color(0xFFFFEBA8),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = "Mệnh: ${batTrach.napAm}",
-                        color = Color.White,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = "Cung Phi: ${batTrach.cungPhi}",
-                        color = Color.White,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = "Cung hoàng đạo (phương Tây): $zodiac",
-                        color = Color.White,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                    if (birthDate != null && lunarBirth != null && batTrach != null) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "Ngày sinh âm lịch: ${lunarBirth.day}/${lunarBirth.month} năm ${yearCanChi.orEmpty()}",
+                            color = Color(0xFFFFEBA8),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "Mệnh: ${batTrach.napAm}",
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            text = "Cung Phi: ${batTrach.cungPhi}",
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            text = "Cung hoàng đạo (phương Tây): ${zodiac.orEmpty()}",
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    } else {
+                        Text(
+                            text = "Bấm biểu tượng sửa để cập nhật ngày sinh và xem Mệnh / Cung Phi.",
+                            color = Color(0xFFFFEBA8),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
             }
         }
@@ -211,9 +223,9 @@ fun ProfileScreen(
 
     if (showEditDialog) {
         var name by remember(profile.name) { mutableStateOf(profile.name) }
-        var day by remember(profile.birthDate) { mutableStateOf("${profile.birthDate.dayOfMonth}") }
-        var month by remember(profile.birthDate) { mutableStateOf("${profile.birthDate.monthValue}") }
-        var year by remember(profile.birthDate) { mutableStateOf("${profile.birthDate.year}") }
+        var day by remember(birthDate) { mutableStateOf(birthDate?.dayOfMonth?.toString().orEmpty()) }
+        var month by remember(birthDate) { mutableStateOf(birthDate?.monthValue?.toString().orEmpty()) }
+        var year by remember(birthDate) { mutableStateOf(birthDate?.year?.toString().orEmpty()) }
         var isMale by remember(profile.isMale) { mutableStateOf(profile.isMale) }
 
         AlertDialog(
@@ -271,18 +283,19 @@ fun ProfileScreen(
                         val parsedYear = year.trim().toIntOrNull()
                         val parsedMonth = month.trim().toIntOrNull()
                         val parsedDay = day.trim().toIntOrNull()
-            
-                        val resolvedBirthDate = if (parsedYear != null && parsedMonth != null && parsedDay != null) {
-                            val y = parsedYear.coerceIn(1920, 2099)
-                            val m = parsedMonth.coerceIn(1, 12)
-                            val maxDay = YearMonth.of(y, m).lengthOfMonth()
-                            val d = parsedDay.coerceIn(1, maxDay)
-                            LocalDate.of(y, m, d)
-                        } else {
-                            // Giữ ngày sinh hiện tại của hồ sơ (hoặc null nếu bạn đổi UserProfile.birthDate thành LocalDate?)
-                            repository.userProfile.birthDate
+
+                        val resolvedBirthDate = when {
+                            parsedYear != null && parsedMonth != null && parsedDay != null -> {
+                                val y = parsedYear.coerceIn(1920, 2099)
+                                val m = parsedMonth.coerceIn(1, 12)
+                                val maxDay = YearMonth.of(y, m).lengthOfMonth()
+                                val d = parsedDay.coerceIn(1, maxDay)
+                                LocalDate.of(y, m, d)
+                            }
+                            day.isBlank() && month.isBlank() && year.isBlank() -> null
+                            else -> repository.userProfile.birthDate
                         }
-            
+
                         repository.updateProfile(cleanName, resolvedBirthDate, isMale)
                         showEditDialog = false
                     }
