@@ -58,6 +58,8 @@ import com.licham.viet.ui.theme.EmeraldPrimary
 import com.licham.viet.ui.theme.GoldAccent
 import java.time.LocalDate
 import java.time.YearMonth
+import androidx.compose.foundation.lazy.itemsIndexed
+import kotlin.reflect.full.memberProperties
 
 // 1. Đổi ngày Âm - Dương
 @Composable
@@ -411,17 +413,8 @@ fun GoodDaysFinderScreen(
 fun VanKhanScreen(
     onBack: () -> Unit
 ) {
-    val itemsList = remember { VanKhanData.items }
-    var selectedCategory by remember { mutableStateOf("Tất cả") }
-    var expandedId by remember { mutableStateOf<String?>(itemsList.firstOrNull()?.id) }
-
-    val categories = remember(itemsList) {
-        listOf("Tất cả") + itemsList.map { it.category }.distinct()
-    }
-    val filtered = remember(itemsList, selectedCategory) {
-        if (selectedCategory == "Tất cả") itemsList
-        else itemsList.filter { it.category == selectedCategory }
-    }
+    val rawList = remember { VanKhanData.items }
+    var expandedIndex by remember { mutableStateOf<Int?>(0) }
 
     Scaffold(
         topBar = { SubScreenTopBar(title = "Văn Khấn Cổ Truyền", onBack = onBack) }
@@ -434,20 +427,27 @@ fun VanKhanScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(categories) { cat ->
-                        FilterChip(
-                            selected = selectedCategory == cat,
-                            onClick = { selectedCategory = cat },
-                            label = { Text(cat) }
-                        )
-                    }
+            itemsIndexed(rawList) { index, item ->
+                val isExpanded = expandedIndex == index
+                val titleText = remember(item) {
+                    runCatching { item::class.memberProperties.firstOrNull { it.name == "title" }?.getter?.call(item)?.toString() }
+                        .getOrNull() ?: item.toString().lineSequence().firstOrNull().orEmpty()
                 }
-            }
+                val categoryText = remember(item) {
+                    runCatching { item::class.memberProperties.firstOrNull { it.name == "category" }?.getter?.call(item)?.toString() }
+                        .getOrNull().orEmpty()
+                }
+                val occasionText = remember(item) {
+                    runCatching { item::class.memberProperties.firstOrNull { it.name == "occasion" }?.getter?.call(item)?.toString() }
+                        .getOrNull().orEmpty()
+                }
+                val contentText = remember(item) {
+                    runCatching {
+                        val props = item::class.memberProperties.associateBy { it.name }
+                        (props["content"] ?: props["body"] ?: props["text"])?.getter?.call(item)?.toString()
+                    }.getOrNull() ?: item.toString()
+                }
 
-            items(filtered, key = { it.id }) { prayer ->
-                val isExpanded = expandedId == prayer.id
                 Card(
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -455,18 +455,20 @@ fun VanKhanScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { expandedId = if (isExpanded) null else prayer.id }
+                            .clickable { expandedIndex = if (isExpanded) null else index }
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(prayer.category, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(prayer.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        if (prayer.occasion.isNotBlank()) {
-                            Text(prayer.occasion, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (categoryText.isNotBlank()) {
+                            Text(categoryText, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                        Text(titleText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        if (occasionText.isNotBlank()) {
+                            Text(occasionText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (isExpanded) {
                             Spacer(Modifier.height(4.dp))
-                            Text(prayer.content, style = MaterialTheme.typography.bodyMedium, lineHeight = 22.sp)
+                            Text(contentText, style = MaterialTheme.typography.bodyMedium, lineHeight = 22.sp)
                         }
                     }
                 }
