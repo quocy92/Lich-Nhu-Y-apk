@@ -189,15 +189,7 @@ fun LichAmApp(repository: AppRepository) {
                     repository = repository,
                     onBack = { navController.popBackStack() }
                 )
-            }
-            composable("tool/astro/{mode}") { backStack ->
-                val mode = backStack.arguments?.getString("mode") ?: "tu_vi"
-                AstroTextToolScreen(
-                    mode = mode,
-                    repository = repository,
-                    onBack = { navController.popBackStack() }
-                )
-            }
+            }            
         }
     }
 }
