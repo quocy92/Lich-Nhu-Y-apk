@@ -68,7 +68,7 @@ fun DayDetailScreen(
     val userYearCanChi = remember(birthDate) {
         birthDate?.let { LunarCalendarEngine.getYearCanChi(it.year) }
     }
-      
+
     Scaffold(
         topBar = {
             SubScreenTopBar(
@@ -214,7 +214,14 @@ fun DayDetailScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Luận giải theo tuổi $userYearCanChi", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = if (userYearCanChi != null) {
+                                    "Luận giải theo tuổi $userYearCanChi"
+                                } else {
+                                    "Luận giải chung trong ngày"
+                                },
+                                style = MaterialTheme.typography.titleMedium
+                            )
                             Surface(
                                 color = if (details.score >= 65) EmeraldPrimary else GoldAccent,
                                 shape = RoundedCornerShape(10.dp)
