@@ -426,21 +426,22 @@ fun VanKhanScreen(
     Scaffold(
         topBar = { SubScreenTopBar(title = "Văn Khấn Cổ Truyền", onBack = onBack) }
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(count = entries.size, key = { index -> "vankhan_$index" }) { index ->
-                val rawText = entries[index]
-                val isExpanded = expandedIndex == index
+            for (i in entries.indices) {
+                val rawText = entries[i]
+                val isExpanded = expandedIndex == i
                 val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${index + 1}" }
+                val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${i + 1}" }
                 val bodyText = if (lines.size > 1) lines.drop(1).joinToString("\n") else rawText
-        
+
                 Card(
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -448,7 +449,7 @@ fun VanKhanScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { expandedIndex = if (isExpanded) null else index }
+                            .clickable { expandedIndex = if (isExpanded) null else i }
                             .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -463,7 +464,9 @@ fun VanKhanScreen(
                                 text = bodyText,
                                 style = MaterialTheme.typography.bodyMedium,
                                 lineHeight = 22.sp
-                    )
+                            )
+                        }
+                    }
                 }
             }
         }
