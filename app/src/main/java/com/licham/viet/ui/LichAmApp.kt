@@ -20,16 +20,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.licham.viet.data.AppRepository
-import com.licham.viet.ui.screens.AstroTextToolScreen
-import com.licham.viet.ui.screens.CompassScreen
 import com.licham.viet.ui.screens.DateConverterScreen
 import com.licham.viet.ui.screens.DayDetailScreen
 import com.licham.viet.ui.screens.EventsScreen
-import com.licham.viet.ui.screens.FengShuiDirectionScreen
-import com.licham.viet.ui.screens.GieoQueScreen
 import com.licham.viet.ui.screens.GoodDaysFinderScreen
 import com.licham.viet.ui.screens.HomeScreen
-import com.licham.viet.ui.screens.LoBanRulerScreen
 import com.licham.viet.ui.screens.ProfileScreen
 import com.licham.viet.ui.screens.SettingsScreen
 import java.time.LocalDate
@@ -73,21 +68,11 @@ fun LichAmApp(repository: AppRepository) {
                 navigateToEvents()
             }
 
-            // 3. Thước Lỗ Ban & La Bàn Phong Thủy
-            "lo_ban", "luban_ruler" -> navController.navigate("tool/lo_ban")
-            "compass", "fengshui_compass" -> navController.navigate("tool/compass")
-
-            // 4. Gieo Quẻ & Cài đặt
-            "gieo_que" -> navController.navigate("tool/gieo_que")
+        
+            // 4. Cài đặt
             "settings" -> navController.navigate("tool/settings")
 
-            // 5. Các công cụ Phong Thủy (Bát Trạch)
-            "house_direction" -> navController.navigate("tool/feng_shui/Hướng Nhà")
-            "altar_direction" -> navController.navigate("tool/feng_shui/Hướng Bàn Thờ")
-            "kitchen_direction" -> navController.navigate("tool/feng_shui/Hướng Bếp Nấu")
-            "bedroom_direction" -> navController.navigate("tool/feng_shui/Hướng Phòng Ngủ")
-            "desk_direction" -> navController.navigate("tool/feng_shui/Hướng Làm Việc")
-
+            
             // 6. Các công cụ Xem Ngày Tốt theo mục đích
             "good_bad_days" -> navController.navigate("tool/good_days/Tất cả")
             "wedding", "engagement" -> navController.navigate("tool/good_days/Kết hôn")
@@ -198,30 +183,7 @@ fun LichAmApp(repository: AppRepository) {
                     onOpenDayDetail = { date -> navController.navigate("day_detail/$date") },
                     onBack = { navController.popBackStack() }
                 )
-            }
-            composable("tool/feng_shui/{suffix}") { backStack ->
-                val suffix = backStack.arguments?.getString("suffix") ?: ""
-                FengShuiDirectionScreen(
-                    titleSuffix = suffix,
-                    repository = repository,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-            composable("tool/lo_ban") {
-                LoBanRulerScreen(onBack = { navController.popBackStack() })
-            }
-            composable("tool/compass") {
-                CompassScreen(
-                    repository = repository,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-            composable("tool/gieo_que") {
-                GieoQueScreen(
-                    repository = repository,
-                    onBack = { navController.popBackStack() }
-                )
-            }
+            }           
             composable("tool/settings") {
                 SettingsScreen(
                     repository = repository,
