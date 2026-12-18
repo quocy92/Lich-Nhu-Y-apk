@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
@@ -57,7 +58,6 @@ import com.licham.viet.ui.theme.EmeraldPrimary
 import com.licham.viet.ui.theme.GoldAccent
 import java.time.LocalDate
 import java.time.YearMonth
-import androidx.compose.foundation.lazy.itemsIndexed
 
 // 1. Đổi ngày Âm - Dương
 @Composable
@@ -434,8 +434,7 @@ fun VanKhanScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (index in entries.indices) {
-                val rawText = entries[index]
+            entries.forEachIndexed { index, rawText ->
                 item(key = "vankhan_$index") {
                     val isExpanded = expandedIndex == index
                     val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
