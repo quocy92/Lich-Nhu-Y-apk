@@ -435,8 +435,9 @@ fun VanKhanScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            entries.forEachIndexed { index, rawText ->
-                item(key = index) {
+            for (index in entries.indices) {
+                val rawText = entries[index]
+                item(key = "vankhan_$index") {
                     val isExpanded = expandedIndex == index
                     val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
                     val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${index + 1}" }
