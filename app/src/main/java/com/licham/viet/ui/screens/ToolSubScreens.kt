@@ -421,14 +421,7 @@ fun VanKhanScreen(
     onBack: () -> Unit
 ) {
     val entries: List<String> = remember {
-        runCatching {
-            val source: Any = VanKhanData.items
-            when (source) {
-                is Iterable<*> -> source.mapNotNull { it?.toString() }
-                is Array<*> -> source.mapNotNull { it?.toString() }
-                else -> listOf(source.toString())
-            }
-        }.getOrDefault(emptyList())
+        VanKhanData.categories
     }
     var expandedIndex by remember { mutableStateOf<Int?>(0) }
 
@@ -445,11 +438,8 @@ fun VanKhanScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             for (i in entries.indices) {
-                val rawText = entries[i]
+                val categoryName = entries[i]
                 val isExpanded = expandedIndex == i
-                val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                val titleText = lines.firstOrNull().orEmpty().ifBlank { "Bài văn khấn #${i + 1}" }
-                val bodyText = if (lines.size > 1) lines.drop(1).joinToString("\n") else rawText
 
                 Card(
                     shape = RoundedCornerShape(18.dp),
@@ -463,14 +453,14 @@ fun VanKhanScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = titleText,
+                            text = categoryName,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         if (isExpanded) {
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                text = bodyText,
+                                text = "Danh mục: $categoryName (${VanKhanData.ALL}). Nội dung chi tiết đang được đồng bộ.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 lineHeight = 22.sp
                             )
