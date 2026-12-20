@@ -2,6 +2,7 @@ package com.licham.viet.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -12,6 +13,7 @@ import com.licham.viet.WidgetSync
 import com.licham.viet.reminder.EventReminderScheduler
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.time.LocalDate
 import java.util.UUID
 
@@ -42,6 +44,35 @@ enum class AppBgPreset(
     WARM("Ấm Áp", 0xFFFAF6F0L, false),
     MIST("Sương Mù", 0xFFF1F5F9L, false),
     NIGHT("Đêm Trầm", 0xFF12151CL, true)
+}
+
+enum class AppWallpaperMode(val label: String) {
+    NONE("Màu nền"),
+    MOON_CLOUD("Trăng Mây"),
+    CUSTOM("Ảnh điện thoại")
+}
+
+object WallpaperStorage {
+    private const val DIR_NAME = "wallpapers"
+    private const val CUSTOM_FILE_NAME = "custom_wallpaper.jpg"
+
+    fun importFromUri(context: Context, uri: Uri): String? {
+        return runCatching {
+            val dir = File(context.filesDir, DIR_NAME).apply { mkdirs() }
+            val outFile = File(dir, CUSTOM_FILE_NAME)
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                outFile.outputStream().use { output -> input.copyTo(output) }
+            } ?: return null
+            outFile.absolutePath
+        }.getOrNull()
+    }
+
+    fun clearCustom(context: Context) {
+        runCatching {
+            val file = File(File(context.filesDir, DIR_NAME), CUSTOM_FILE_NAME)
+            if (file.exists()) file.delete()
+        }
+    }
 }
 
 enum class WidgetBgPreset(
@@ -150,14 +181,22 @@ class AppRepository(context: Context) {
     )
         private set
 
+    var appWallpaperMode by mutableStateOf(
+        safeGetString(KEY_WALLPAPER_MODE, AppWallpaperMode.NONE.name)
+    )
+        private set
+
+    var appWallpaperCustomPath by mutableStateOf(
+        safeGetString(KEY_WALLPAPER_CUSTOM_PATH, "")
+    )
+        private set
+
     var appFontScale by mutableFloatStateOf(
         safeGetFloat(KEY_FONT_SCALE, 1.0f)
     )
         private set
 
-    var widgetBgPreset by mutableIntStateOf(
-        safeGetInt(KEY_WIDGET_BG_PRESET, 0)
-    )
+    var widgetBgPreset by mutableIntStateOf(0)
         private set
 
     var widgetFontScale by mutableFloatStateOf(
@@ -186,8 +225,13 @@ class AppRepository(context: Context) {
     val currentBgPreset: AppBgPreset
         get() = AppBgPreset.entries.getOrElse(appBgPreset) { AppBgPreset.PAPER }
 
+    val currentWallpaperMode: AppWallpaperMode
+        get() = AppWallpaperMode.entries.firstOrNull {
+            it.name.equals(appWallpaperMode, ignoreCase = true)
+        } ?: AppWallpaperMode.NONE
+
     val currentWidgetBgPreset: WidgetBgPreset
-        get() = WidgetBgPreset.entries.getOrElse(widgetBgPreset) { WidgetBgPreset.LIGHT }
+        get() = WidgetBgPreset.LIGHT
 
     private fun loadUserProfile(): UserProfile {
         val epochDay = safeGetLong(KEY_USER_BIRTH_EPOCH, UNSET_BIRTH_EPOCH)
@@ -349,6 +393,30 @@ class AppRepository(context: Context) {
 
     fun setBgPreset(value: Int) = updateAppBgPreset(value)
 
+    fun updateAppWallpaperMode(mode: AppWallpaperMode) {
+        appWallpaperMode = mode.name
+        prefs.edit().putString(KEY_WALLPAPER_MODE, mode.name).commit()
+    }
+
+    fun updateCustomWallpaperPath(path: String) {
+        appWallpaperCustomPath = path
+        appWallpaperMode = AppWallpaperMode.CUSTOM.name
+        prefs.edit()
+            .putString(KEY_WALLPAPER_CUSTOM_PATH, path)
+            .putString(KEY_WALLPAPER_MODE, AppWallpaperMode.CUSTOM.name)
+            .commit()
+    }
+
+    fun clearCustomWallpaper() {
+        WallpaperStorage.clearCustom(appContext)
+        appWallpaperCustomPath = ""
+        if (currentWallpaperMode == AppWallpaperMode.CUSTOM) {
+            updateAppWallpaperMode(AppWallpaperMode.NONE)
+        } else {
+            prefs.edit().putString(KEY_WALLPAPER_CUSTOM_PATH, "").commit()
+        }
+    }
+
     fun updateAppFontScale(value: Float) {
         val clamped = value.coerceIn(0.85f, 1.35f)
         appFontScale = clamped
@@ -359,13 +427,9 @@ class AppRepository(context: Context) {
     fun setFontScale(value: Float) = updateAppFontScale(value)
 
     fun updateWidgetBgPreset(value: Any) {
-        val index = when (value) {
-            is WidgetBgPreset -> value.ordinal
-            is Int -> value
-            else -> 0
-        }
-        widgetBgPreset = index
-        prefs.edit().putInt(KEY_WIDGET_BG_PRESET, index).commit()
+        // Đã bỏ phần cài đặt màu nền widget; giữ hàm để tương thích ngược
+        widgetBgPreset = 0
+        prefs.edit().putInt(KEY_WIDGET_BG_PRESET, 0).commit()
         refreshWidgetsSafely()
     }
 
@@ -493,6 +557,7 @@ class AppRepository(context: Context) {
                 EventReminderScheduler.cancelReminder(appContext, ev.id.hashCode())
             }
         }
+        WallpaperStorage.clearCustom(appContext)
         savedDates.clear()
         customEvents.clear()
         selectedDate = LocalDate.now()
@@ -503,6 +568,8 @@ class AppRepository(context: Context) {
         themePreference = ThemePreference.DEFAULT.name
         appColorPreset = 0
         appBgPreset = 0
+        appWallpaperMode = AppWallpaperMode.NONE.name
+        appWallpaperCustomPath = ""
         appFontScale = 1.0f
         widgetBgPreset = 0
         widgetFontScale = 1.0f
@@ -517,6 +584,8 @@ class AppRepository(context: Context) {
         const val KEY_THEME_PREFERENCE = "theme_preference"
         const val KEY_COLOR_PRESET = "color_preset"
         const val KEY_BG_PRESET = "bg_preset"
+        const val KEY_WALLPAPER_MODE = "wallpaper_mode"
+        const val KEY_WALLPAPER_CUSTOM_PATH = "wallpaper_custom_path"
         const val KEY_FONT_SCALE = "font_scale"
         const val KEY_WIDGET_BG_PRESET = "widget_bg_preset"
         const val KEY_WIDGET_FONT_SCALE = "widget_font_scale"

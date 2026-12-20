@@ -15,10 +15,10 @@ data class WidgetPrefs(
     val showEvents: Boolean
 ) {
     val isDark: Boolean
-        get() = themePreference == ThemePreference.DARK || bgPreset.isDarkSurface
+        get() = themePreference == ThemePreference.DARK
 
     val bgHex: Long
-        get() = bgPreset.bgHex
+        get() = if (isDark) WidgetBgPreset.DARK.bgHex else WidgetBgPreset.LIGHT.bgHex
 
     val primaryHex: Long
         get() = accentPreset.primaryHex
@@ -40,11 +40,6 @@ object WidgetPrefsReader {
             AppColorPreset.JADE
         }
 
-        val bgIndex = prefs.getInt(AppRepository.KEY_WIDGET_BG_PRESET, 0)
-        val bgPreset = WidgetBgPreset.entries.getOrElse(bgIndex) {
-            WidgetBgPreset.LIGHT
-        }
-
         val fontScale: Float = prefs.getFloat(AppRepository.KEY_WIDGET_FONT_SCALE, 1.0f)
             .coerceIn(0.8f, 1.4f)
 
@@ -54,7 +49,7 @@ object WidgetPrefsReader {
         return WidgetPrefs(
             themePreference = themePref,
             accentPreset = accentPreset,
-            bgPreset = bgPreset,
+            bgPreset = if (themePref == ThemePreference.DARK) WidgetBgPreset.DARK else WidgetBgPreset.LIGHT,
             fontScale = fontScale,
             showCanChi = showCanChi,
             showEvents = showEvents

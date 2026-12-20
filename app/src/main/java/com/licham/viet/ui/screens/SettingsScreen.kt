@@ -1,5 +1,8 @@
 package com.licham.viet.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Card
@@ -30,10 +34,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -49,9 +55,10 @@ import com.licham.viet.WidgetSync
 import com.licham.viet.data.AppBgPreset
 import com.licham.viet.data.AppColorPreset
 import com.licham.viet.data.AppRepository
+import com.licham.viet.data.AppWallpaperMode
 import com.licham.viet.data.LunarCalendarEngine
 import com.licham.viet.data.ThemePreference
-import com.licham.viet.data.WidgetBgPreset
+import com.licham.viet.data.WallpaperStorage
 import com.licham.viet.ui.components.SubScreenTopBar
 import com.licham.viet.widget.LargeMonthWidget
 import com.licham.viet.widget.MediumWeekWidget
@@ -89,6 +96,17 @@ fun SettingsScreen(
 fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
+    val pickWallpaperLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            val savedPath = WallpaperStorage.importFromUri(context, uri)
+            if (savedPath != null) {
+                repository.updateCustomWallpaperPath(savedPath)
+            }
+        }
+    }
 
     val syncWidgets: () -> Unit = {
         WidgetSync.refreshAllNow(context)
@@ -208,6 +226,56 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
                         )
                     }
                 }
+
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Image, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Hình nền App", style = MaterialTheme.typography.titleMedium)
+                }
+
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    FilterChip(
+                        selected = repository.currentWallpaperMode == AppWallpaperMode.NONE,
+                        onClick = { repository.updateAppWallpaperMode(AppWallpaperMode.NONE) },
+                        label = { Text("Màu nền thuần", fontSize = 11.sp) }
+                    )
+                    FilterChip(
+                        selected = repository.currentWallpaperMode == AppWallpaperMode.MOON_CLOUD,
+                        onClick = { repository.updateAppWallpaperMode(AppWallpaperMode.MOON_CLOUD) },
+                        label = { Text("Trăng Mây (có sẵn)", fontSize = 11.sp) }
+                    )
+                    if (repository.appWallpaperCustomPath.isNotBlank()) {
+                        FilterChip(
+                            selected = repository.currentWallpaperMode == AppWallpaperMode.CUSTOM,
+                            onClick = { repository.updateAppWallpaperMode(AppWallpaperMode.CUSTOM) },
+                            label = { Text("Ảnh đã chọn", fontSize = 11.sp) }
+                        )
+                    }
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            pickWallpaperLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        }
+                    ) {
+                        Text("Chọn ảnh từ điện thoại")
+                    }
+                    if (repository.appWallpaperCustomPath.isNotBlank()) {
+                        TextButton(onClick = { repository.clearCustomWallpaper() }) {
+                            Text("Xóa ảnh")
+                        }
+                    }
+                }
             }
         }
 
@@ -268,36 +336,6 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
                     Text("Tùy chỉnh Widget Màn Hình Chính", style = MaterialTheme.typography.titleMedium)
                 }
 
-                Text(
-                    "Màu nền Widget",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    WidgetBgPreset.entries.forEach { wBg ->
-                        FilterChip(
-                            selected = repository.currentWidgetBgPreset == wBg,
-                            onClick = {
-                                repository.updateWidgetBgPreset(wBg)
-                                syncWidgets()
-                            },
-                            leadingIcon = {
-                                Box(
-                                    modifier = Modifier
-                                        .size(14.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(wBg.bgHex))
-                                        .border(1.dp, Color.Gray.copy(alpha = 0.4f), CircleShape)
-                                )
-                            },
-                            label = { Text(wBg.label, fontSize = 11.sp) }
-                        )
-                    }
-                }
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -337,10 +375,9 @@ fun AppearanceAndWidgetSettingsCards(repository: AppRepository) {
 
                 val today = LocalDate.now()
                 val details = LunarCalendarEngine.getDayDetails(today)
-                val activeWidgetBg = repository.currentWidgetBgPreset
                 val activeColor = repository.currentColorPreset
-                val wBgColor = Color(activeWidgetBg.bgHex)
-                val isDarkWidget = activeWidgetBg.isDarkSurface
+                val isDarkWidget = repository.currentThemePreference == ThemePreference.DARK
+                val wBgColor = if (isDarkWidget) Color(0xFF181A20) else Color(0xFFF5F7FC)
                 val wTitleColor = if (isDarkWidget) Color.White else Color(activeColor.primaryHex)
                 val wMainColor = if (isDarkWidget) Color.White else Color(0xFF121C18)
                 val wSubColor = if (isDarkWidget) Color(0xFFFFD6A5) else Color(0xFFD94A38)
