@@ -4,12 +4,10 @@ import android.content.Context
 import com.licham.viet.data.AppColorPreset
 import com.licham.viet.data.AppRepository
 import com.licham.viet.data.ThemePreference
-import com.licham.viet.data.WidgetBgPreset
 
 data class WidgetPrefs(
     val themePreference: ThemePreference,
     val accentPreset: AppColorPreset,
-    val bgPreset: WidgetBgPreset,
     val fontScale: Float,
     val showCanChi: Boolean,
     val showEvents: Boolean
@@ -18,7 +16,7 @@ data class WidgetPrefs(
         get() = themePreference == ThemePreference.DARK
 
     val bgHex: Long
-        get() = if (isDark) WidgetBgPreset.DARK.bgHex else WidgetBgPreset.LIGHT.bgHex
+        get() = if (isDark) 0xFF181A20L else 0xFFF5F7FCL
 
     val primaryHex: Long
         get() = accentPreset.primaryHex
@@ -41,7 +39,7 @@ object WidgetPrefsReader {
         }
 
         val fontScale: Float = prefs.getFloat(AppRepository.KEY_WIDGET_FONT_SCALE, 1.0f)
-            .coerceIn(0.8f, 1.4f)
+            .coerceIn(0.85f, 1.30f)
 
         val showCanChi = prefs.getBoolean(AppRepository.KEY_SHOW_CAN_CHI, true)
         val showEvents = prefs.getBoolean(AppRepository.KEY_SHOW_EVENTS, true)
@@ -49,7 +47,6 @@ object WidgetPrefsReader {
         return WidgetPrefs(
             themePreference = themePref,
             accentPreset = accentPreset,
-            bgPreset = if (themePref == ThemePreference.DARK) WidgetBgPreset.DARK else WidgetBgPreset.LIGHT,
             fontScale = fontScale,
             showCanChi = showCanChi,
             showEvents = showEvents
