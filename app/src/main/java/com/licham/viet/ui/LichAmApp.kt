@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -25,8 +24,6 @@ import com.licham.viet.ui.screens.DayDetailScreen
 import com.licham.viet.ui.screens.EventsScreen
 import com.licham.viet.ui.screens.GoodDaysFinderScreen
 import com.licham.viet.ui.screens.HomeScreen
-import com.licham.viet.ui.screens.ProfileScreen
-import com.licham.viet.ui.screens.SettingsScreen
 import com.licham.viet.ui.screens.TuViChartScreen
 import com.licham.viet.ui.screens.VanKhanScreen
 import java.time.LocalDate
@@ -42,8 +39,7 @@ fun LichAmApp(repository: AppRepository) {
     val navController = rememberNavController()
     val tabs = listOf(
         BottomNavTab("home", "Trang chủ", Icons.Rounded.Home),
-        BottomNavTab("events", "Sự kiện", Icons.Rounded.Event),
-        BottomNavTab("profile", "Cá nhân", Icons.Rounded.Person)
+        BottomNavTab("events", "Sự kiện", Icons.Rounded.Event)
     )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -66,7 +62,6 @@ fun LichAmApp(repository: AppRepository) {
             "month_calendar", "event_month_cal", "year_calendar", "events_list", "anniversary_reminder" -> {
                 navigateToEvents()
             }
-            "settings" -> navController.navigate("tool/settings")
             "good_bad_days" -> navController.navigate("tool/good_days/Tất cả")
             "wedding", "engagement" -> navController.navigate("tool/good_days/Kết hôn")
             "groundbreaking" -> navController.navigate("tool/good_days/Động thổ")
@@ -143,12 +138,6 @@ fun LichAmApp(repository: AppRepository) {
                     onOpenDayDetail = { date -> navController.navigate("day_detail/$date") }
                 )
             }
-            composable("profile") {
-                ProfileScreen(
-                    repository = repository,
-                    onOpenDayDetail = { date -> navController.navigate("day_detail/$date") }
-                )
-            }
             composable("day_detail/{date}") { backStack ->
                 val dateStr = backStack.arguments?.getString("date")
                 val date = runCatching { LocalDate.parse(dateStr) }.getOrElse { LocalDate.now() }
@@ -178,22 +167,4 @@ fun LichAmApp(repository: AppRepository) {
                     "van_khan", "prayers", "life_prayers" -> VanKhanScreen(
                         onBack = { navController.popBackStack() }
                     )
-                    "tu_vi", "tu_vi_chart", "astro_tu_vi", "daily_horoscope", "elder_sage" -> TuViChartScreen(
-                        repository = repository,
-                        onBack = { navController.popBackStack() }
-                    )
-                    else -> TuViChartScreen(
-                        repository = repository,
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-            }
-            composable("tool/settings") {
-                SettingsScreen(
-                    repository = repository,
-                    onBack = { navController.popBackStack() }
-                )
-            }
-        }
-    }
-}
+                    "tu_vi", "tu_vi_chart", "astro_tu_vi", "daily_horoscope", "elder_sage
