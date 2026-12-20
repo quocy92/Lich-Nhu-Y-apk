@@ -39,15 +39,11 @@ class TinyLunarWidget : GlanceAppWidget() {
 
         val style = WidgetPrefsReader.read(context)
         val isDark = style.isDark
-        val bgColor = if (style.bgPreset.ordinal == 0 && !isDark) {
-            Color(0xFFFFFFFF)
-        } else {
-            Color(style.bgHex)
-        }
+        val bgColor = Color(style.bgHex)
         val accentColor = Color(style.primaryHex)
         val textColor = if (isDark) Color.White else Color(0xFF1A1A1A)
         val subColor = if (isDark) Color.White.copy(alpha = 0.75f) else Color(0xFF5A6862)
-        val scale = style.fontScale.coerceIn(0.85f, 1.15f)
+        val scale = style.fontScale.coerceIn(0.85f, 1.30f)
 
         val weekday = WidgetEventHelper.weekdayLabel(today)
         val lunarSummary = if (style.showCanChi) {
@@ -80,7 +76,7 @@ class TinyLunarWidget : GlanceAppWidget() {
                         text = "${today.dayOfMonth}",
                         style = TextStyle(
                             color = ColorProvider(accentColor),
-                            fontSize = (34f * scale).sp,
+                            fontSize = (32f * scale).sp,
                             fontWeight = FontWeight.Bold
                         ),
                         maxLines = 1
