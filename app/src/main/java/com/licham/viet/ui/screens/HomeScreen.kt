@@ -679,43 +679,7 @@ fun HomeScreen(
                                             text = item.lunarLabel,
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                item {
-                    Card(
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            SectionHeader(
-                                title = "TỬ VI HÀNG NGÀY - 12 CUNG HOÀNG ĐẠO",
-                                actionText = "Chi tiết",
-                                onActionClick = { onOpenTool("zodiac") }
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = GoldAccent)
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = zodiacSign,
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-                            Text(
-                                text = LunarCalendarEngine.getZodiacHoroscope(
-                                    zodiacSign,
-                                    selectedDate
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        
                             )
                         }
                     }
