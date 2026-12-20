@@ -53,10 +53,7 @@ object WidgetEventHelper {
     )
 
     /** Sự kiện gần nhất tính từ [from] (kể cả hôm nay). */
-    fun nextEvent(from: LocalDate = LocalDate.now(), horizonDays: Int = 400): UpcomingEvent? {
-        val lunars = (0..horizonDays + 1).map {
-            LunarCalendarEngine.convertSolar2Lunar(from.plusDays(it.toLong()))
-        }
+    fun nextEvent(from: LocalDate = LocalDate.now(), horizonDays: Int = 400): UpcomingEvent? {       
         for (offset in 0..horizonDays) {
             val date = from.plusDays(offset.toLong())
             val lunar = lunars[offset]
