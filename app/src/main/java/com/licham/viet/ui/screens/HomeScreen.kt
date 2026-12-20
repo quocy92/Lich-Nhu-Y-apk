@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelfImprovement
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
@@ -249,14 +248,7 @@ fun HomeScreen(
                                     onClick = { repository.selectedDate = LocalDate.now() },
                                     label = { Text("Hôm nay") }
                                 )
-                            }
-                            IconButton(onClick = { onOpenTool("settings") }) {
-                                Icon(
-                                    Icons.Rounded.Settings,
-                                    contentDescription = "Cài đặt",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                            }                            
                         }
                     }
                 }
