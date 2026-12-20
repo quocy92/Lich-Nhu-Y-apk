@@ -41,15 +41,11 @@ class SmallLunarWidget : GlanceAppWidget() {
         val today = LocalDate.now()
         val details = LunarCalendarEngine.getDayDetails(today)
         val style = WidgetPrefsReader.read(context)
-        val scale = style.fontScale.coerceIn(0.85f, 1.15f)
+        val scale = style.fontScale.coerceIn(0.85f, 1.30f)
         val event = WidgetEventHelper.nextEvent(today)
 
         val isDark = style.isDark
-        val outerBg = if (style.bgPreset.ordinal == 0 && !style.isDark) {
-            SheetWhite
-        } else {
-            Color(style.bgHex)
-        }
+        val outerBg = if (isDark) Color(style.bgHex) else SheetWhite
         val primaryInk = if (isDark) Color.White else InkDark
         val accentColor = Color(style.primaryHex)
 
@@ -134,7 +130,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                                 text = solarDayText,
                                 style = TextStyle(
                                     color = ColorProvider(accentColor),
-                                    fontSize = (58f * scale).sp,
+                                    fontSize = (50f * scale).sp,
                                     fontWeight = FontWeight.Bold
                                 ),
                                 maxLines = 1
