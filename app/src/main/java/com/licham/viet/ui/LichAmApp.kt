@@ -19,12 +19,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.licham.viet.data.AppRepository
-import com.licham.viet.ui.screens.DateConverterScreen
 import com.licham.viet.ui.screens.DayDetailScreen
 import com.licham.viet.ui.screens.EventsScreen
-import com.licham.viet.ui.screens.GoodDaysFinderScreen
 import com.licham.viet.ui.screens.HomeScreen
-import com.licham.viet.ui.screens.VanKhanScreen
 import java.time.LocalDate
 
 private data class BottomNavTab(
