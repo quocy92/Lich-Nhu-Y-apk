@@ -29,7 +29,6 @@ import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
@@ -94,17 +93,8 @@ fun HomeScreen(
 ) {
     val selectedDate = repository.selectedDate
     val details = remember(selectedDate) { LunarCalendarEngine.getDayDetails(selectedDate) }
-    val profile = repository.userProfile
-    val birthDate = profile.birthDate
-    val zodiacSign = remember(birthDate) {
-        birthDate?.let {
-            LunarCalendarEngine.calculateWesternZodiac(it.dayOfMonth, it.monthValue)
-        }
-    }
-    val userYearCanChi = remember(birthDate) {
-        birthDate?.let {
-            LunarCalendarEngine.getYearCanChi(it.year)
-        }
+    val zodiacSign = remember(selectedDate) {
+        LunarCalendarEngine.calculateWesternZodiac(selectedDate.dayOfMonth, selectedDate.monthValue)
     }
 
     val wallpaperMode = repository.currentWallpaperMode
@@ -144,7 +134,6 @@ fun HomeScreen(
                 title = "Ngày tốt xấu",
                 icon = Icons.Rounded.EventAvailable,
                 tint = Color(0xFF1B8A4B)
-            ),            
             )
         )
     }
@@ -243,7 +232,7 @@ fun HomeScreen(
                                     onClick = { repository.selectedDate = LocalDate.now() },
                                     label = { Text("Hôm nay") }
                                 )
-                            }                            
+                            }
                         }
                     }
                 }
@@ -517,7 +506,7 @@ fun HomeScreen(
                                 },
                                 placeholder = {
                                     Text(
-                                        text = "Tìm kiếm tiện ích (đổi ngày, văn khấn, tử vi...)",
+                                        text = "Tìm kiếm tiện ích (đổi ngày, văn khấn, ngày tốt...)",
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -715,16 +704,14 @@ fun HomeScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = GoldAccent)
                                 Spacer(Modifier.width(8.dp))
-                                val zodiacLabel = zodiacSign ?: "Chưa rõ cung"
-                                val ageLabel = userYearCanChi?.let { " • Tuổi $it" }.orEmpty()
                                 Text(
-                                    text = "$zodiacLabel$ageLabel",
+                                    text = zodiacSign,
                                     style = MaterialTheme.typography.titleMedium
                                 )
                             }
                             Text(
                                 text = LunarCalendarEngine.getZodiacHoroscope(
-                                    zodiacSign ?: "Bạch Dương",
+                                    zodiacSign,
                                     selectedDate
                                 ),
                                 style = MaterialTheme.typography.bodyMedium,

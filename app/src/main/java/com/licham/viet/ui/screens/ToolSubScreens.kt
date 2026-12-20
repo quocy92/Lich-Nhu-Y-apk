@@ -69,7 +69,7 @@ fun DateConverterScreen(
     onOpenDayDetail: (LocalDate) -> Unit,
     onBack: () -> Unit
 ) {
-    var modeTab by remember { mutableIntStateOf(0) } // 0: DL -> AL, 1: AL -> DL
+    var modeTab by remember { mutableIntStateOf(0) }
     var selectedDate by remember { mutableStateOf(repository.selectedDate) }
     var visibleMonth by remember { mutableStateOf(YearMonth.from(selectedDate)) }
 
@@ -463,125 +463,6 @@ fun VanKhanScreen(
                                 text = "Danh mục: $categoryName (${VanKhanData.ALL}). Nội dung chi tiết đang được đồng bộ.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 lineHeight = 22.sp
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-// 4. Lá số tử vi
-@Composable
-fun TuViChartScreen(
-    repository: AppRepository,
-    onBack: () -> Unit
-) {
-    val profile = repository.userProfile
-    val birthDate = profile.birthDate
-
-    var dayText by remember(birthDate) { mutableStateOf(birthDate?.dayOfMonth?.toString().orEmpty()) }
-    var monthText by remember(birthDate) { mutableStateOf(birthDate?.monthValue?.toString().orEmpty()) }
-    var yearText by remember(birthDate) { mutableStateOf(birthDate?.year?.toString().orEmpty()) }
-    var isMale by remember(profile.isMale) { mutableStateOf(profile.isMale) }
-
-    val parsedDate = remember(dayText, monthText, yearText) {
-        val d = dayText.toIntOrNull()
-        val m = monthText.toIntOrNull()
-        val y = yearText.toIntOrNull()
-        if (d != null && m != null && y != null && y in 1920..2099 && m in 1..12) {
-            val safeDay = d.coerceIn(1, YearMonth.of(y, m).lengthOfMonth())
-            LocalDate.of(y, m, safeDay)
-        } else {
-            null
-        }
-    }
-
-    val lunarBirth = remember(parsedDate) {
-        parsedDate?.let { LunarCalendarEngine.convertSolar2Lunar(it) }
-    }
-    val yearCanChi = remember(lunarBirth) {
-        lunarBirth?.let { LunarCalendarEngine.getYearCanChi(it.year) }
-    }
-    val batTrach = remember(parsedDate, isMale) {
-        parsedDate?.let { LunarCalendarEngine.calculateBatTrach(it.year, isMale) }
-    }
-    val zodiac = remember(parsedDate) {
-        parsedDate?.let { LunarCalendarEngine.calculateWesternZodiac(it.dayOfMonth, it.monthValue) }
-    }
-
-    Scaffold(
-        topBar = { SubScreenTopBar(title = "Lá Số Tử Vi", onBack = onBack) }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            item {
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Thông tin lập lá số", style = MaterialTheme.typography.titleMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(
-                                value = dayText,
-                                onValueChange = { dayText = it.filter(Char::isDigit).take(2) },
-                                label = { Text("Ngày") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f)
-                            )
-                            OutlinedTextField(
-                                value = monthText,
-                                onValueChange = { monthText = it.filter(Char::isDigit).take(2) },
-                                label = { Text("Tháng") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f)
-                            )
-                            OutlinedTextField(
-                                value = yearText,
-                                onValueChange = { yearText = it.filter(Char::isDigit).take(4) },
-                                label = { Text("Năm") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1.3f)
-                            )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = isMale, onClick = { isMale = true }, label = { Text("Nam") })
-                            FilterChip(selected = !isMale, onClick = { isMale = false }, label = { Text("Nữ") })
-                        }
-                    }
-                }
-            }
-
-            item {
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (parsedDate != null && lunarBirth != null && batTrach != null) {
-                            Text("Hồ sơ: ${profile.name.ifBlank { "Người dùng" }}", style = MaterialTheme.typography.titleMedium)
-                            Text("Dương lịch: ${parsedDate.dayOfMonth}/${parsedDate.monthValue}/${parsedDate.year}")
-                            Text(
-                                "Âm lịch: ${lunarBirth.day}/${lunarBirth.month}/${lunarBirth.year} • Tuổi ${yearCanChi.orEmpty()}",
-                                color = CoralAlert,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text("Nạp âm / Mệnh: ${batTrach.napAm}")
-                            Text("Cung Phi: ${batTrach.cungPhi}")
-                            Text("Cung hoàng đạo: ${zodiac.orEmpty()}")
-                        } else {
-                            Text(
-                                "Chưa có đủ ngày sinh hợp lệ để lập lá số. Hãy nhập Ngày / Tháng / Năm ở trên hoặc cập nhật trong Hồ sơ.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }

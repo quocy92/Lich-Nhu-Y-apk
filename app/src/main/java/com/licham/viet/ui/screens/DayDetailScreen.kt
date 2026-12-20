@@ -64,10 +64,6 @@ fun DayDetailScreen(
     var date by remember { mutableStateOf(initialDate) }
     val details = remember(date) { LunarCalendarEngine.getDayDetails(date) }
     val isSaved = repository.savedDates.contains(date)
-    val birthDate = repository.userProfile.birthDate
-    val userYearCanChi = remember(birthDate) {
-        birthDate?.let { LunarCalendarEngine.getYearCanChi(it.year) }
-    }
 
     Scaffold(
         topBar = {
@@ -94,7 +90,6 @@ fun DayDetailScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Day Navigation: mũi tên nằm hai bên ô Dương lịch / Âm lịch, sát mép thẻ
             item {
                 Card(
                     shape = RoundedCornerShape(20.dp),
@@ -179,7 +174,6 @@ fun DayDetailScreen(
                 }
             }
 
-            // Can Chi, Nap Am, Tiết Khí, Tuổi Xung
             item {
                 Card(
                     shape = RoundedCornerShape(20.dp),
@@ -199,7 +193,6 @@ fun DayDetailScreen(
                 }
             }
 
-            // Luận giải ngày + Điểm đánh giá
             item {
                 Card(
                     shape = RoundedCornerShape(20.dp),
@@ -215,11 +208,7 @@ fun DayDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (userYearCanChi != null) {
-                                    "Luận giải theo tuổi $userYearCanChi"
-                                } else {
-                                    "Luận giải chung trong ngày"
-                                },
+                                text = "Luận giải chung trong ngày",
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Surface(
@@ -271,7 +260,6 @@ fun DayDetailScreen(
                 }
             }
 
-            // Việc nên làm / Việc không nên làm + Màu hợp / Số may mắn
             item {
                 Card(
                     shape = RoundedCornerShape(20.dp),
@@ -313,7 +301,6 @@ fun DayDetailScreen(
                 }
             }
 
-            // Giờ Hoàng Đạo grid
             item {
                 Card(
                     shape = RoundedCornerShape(20.dp),
