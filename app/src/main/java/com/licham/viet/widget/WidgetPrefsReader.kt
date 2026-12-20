@@ -20,6 +20,9 @@ data class WidgetPrefs(
 
     val primaryHex: Long
         get() = accentPreset.primaryHex
+
+    val darkHex: Long
+        get() = accentPreset.darkHex
 }
 
 object WidgetPrefsReader {
@@ -33,13 +36,21 @@ object WidgetPrefsReader {
             it.name.equals(rawTheme, ignoreCase = true)
         } ?: ThemePreference.DEFAULT
 
-        val accentIndex = prefs.getInt(AppRepository.KEY_COLOR_PRESET, 0)
+        val defaultAccentIndex = AppColorPreset.CRIMSON.ordinal
+        val accentIndex = runCatching {
+            prefs.getInt(AppRepository.KEY_COLOR_PRESET, defaultAccentIndex)
+        }.getOrElse {
+            prefs.getString(AppRepository.KEY_COLOR_PRESET, null)?.toIntOrNull() ?: defaultAccentIndex
+        }
         val accentPreset = AppColorPreset.entries.getOrElse(accentIndex) {
-            AppColorPreset.JADE
+            AppColorPreset.CRIMSON
         }
 
-        val fontScale: Float = prefs.getFloat(AppRepository.KEY_WIDGET_FONT_SCALE, 1.0f)
-            .coerceIn(0.85f, 1.30f)
+        val fontScale: Float = runCatching {
+            prefs.getFloat(AppRepository.KEY_WIDGET_FONT_SCALE, 1.0f)
+        }.getOrElse {
+            prefs.getString(AppRepository.KEY_WIDGET_FONT_SCALE, null)?.toFloatOrNull() ?: 1.0f
+        }.coerceIn(0.85f, 1.30f)
 
         val showCanChi = prefs.getBoolean(AppRepository.KEY_SHOW_CAN_CHI, true)
         val showEvents = prefs.getBoolean(AppRepository.KEY_SHOW_EVENTS, true)
