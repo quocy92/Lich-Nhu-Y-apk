@@ -177,6 +177,3 @@ fun LichAmApp(repository: AppRepository) {
         }
     }
 }
-```[cite: 6, 12]
-
-Nếu bạn có tạo thêm file mới tên `LichAm.kt` thì nên xóa hoặc giữ đúng tên `LichAmApp.kt` để khớp với lời gọi trong `MainActivity.kt`[cite: 3, 6].
