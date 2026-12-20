@@ -144,12 +144,7 @@ fun HomeScreen(
                 title = "Ngày tốt xấu",
                 icon = Icons.Rounded.EventAvailable,
                 tint = Color(0xFF1B8A4B)
-            ),
-            HomeQuickTool(
-                id = "tu_vi_chart",
-                title = "Lá số tử vi",
-                icon = Icons.Rounded.SelfImprovement,
-                tint = Color(0xFF2E7D32)
+            ),            
             )
         )
     }
