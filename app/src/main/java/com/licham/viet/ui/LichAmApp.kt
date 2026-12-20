@@ -77,10 +77,8 @@ fun LichAmApp(repository: AppRepository) {
             "tu_vi", "tu_vi_chart", "astro_tu_vi", "daily_horoscope", "elder_sage" -> {
                 navController.navigate("tool/astro/tu_vi")
             }
-            "zodiac", "zodiac_12" -> navController.navigate("tool/astro/zodiac")
             "numerology" -> navController.navigate("tool/astro/numerology")
             "van_khan", "prayers", "life_prayers" -> navController.navigate("tool/astro/van_khan")
-            "baby_name", "baby_naming", "life_baby_naming" -> navController.navigate("tool/astro/baby_name")
             "age_compatibility" -> navController.navigate("tool/astro/compatibility")
             else -> when {
                 route.startsWith("good_days") -> {
