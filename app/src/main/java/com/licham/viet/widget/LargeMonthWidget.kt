@@ -45,10 +45,11 @@ class LargeMonthWidget : GlanceAppWidget() {
         val isDark = style.isDark
         val bgColor = Color(style.bgHex)
         val headerColor = Color(style.primaryHex)
+        val darkColor = Color(style.darkHex)
         val mainTextColor = if (isDark) Color.White else Color(0xFF121C18)
         val subTextColor = if (isDark) Color.White.copy(alpha = 0.72f) else Color(0xFF6B7B74)
         val todayBgColor = if (isDark) Color.White.copy(alpha = 0.24f) else headerColor
-        val sundayColor = if (isDark) Color(0xFFFFB4A2) else Color(0xFFD94A38)
+        val sundayColor = if (isDark) Color(0xFFFFEBA8) else darkColor
         val scale = style.fontScale.coerceIn(0.85f, 1.30f)
 
         provideContent {
@@ -145,7 +146,7 @@ class LargeMonthWidget : GlanceAppWidget() {
                                             style = TextStyle(
                                                 color = when {
                                                     isToday -> ColorProvider(Color(0xFFFFEBA8))
-                                                    lunar.day == 1 || lunar.day == 15 -> ColorProvider(sundayColor)
+                                                    lunar.day == 1 || lunar.day == 15 -> ColorProvider(darkColor)
                                                     else -> ColorProvider(subTextColor)
                                                 },
                                                 fontSize = (9f * scale).sp

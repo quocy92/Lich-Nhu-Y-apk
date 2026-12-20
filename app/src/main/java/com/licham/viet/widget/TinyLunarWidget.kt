@@ -41,6 +41,7 @@ class TinyLunarWidget : GlanceAppWidget() {
         val isDark = style.isDark
         val bgColor = Color(style.bgHex)
         val accentColor = Color(style.primaryHex)
+        val darkColor = Color(style.darkHex)
         val textColor = if (isDark) Color.White else Color(0xFF1A1A1A)
         val subColor = if (isDark) Color.White.copy(alpha = 0.75f) else Color(0xFF5A6862)
         val scale = style.fontScale.coerceIn(0.85f, 1.30f)
@@ -95,7 +96,7 @@ class TinyLunarWidget : GlanceAppWidget() {
                     Text(
                         text = lunarSummary,
                         style = TextStyle(
-                            color = ColorProvider(accentColor),
+                            color = ColorProvider(darkColor),
                             fontSize = (11f * scale).sp,
                             fontWeight = FontWeight.Bold
                         ),

@@ -44,6 +44,7 @@ class MediumWeekWidget : GlanceAppWidget() {
         val isDark = style.isDark
         val bgColor = Color(style.bgHex)
         val headerColor = Color(style.primaryHex)
+        val darkColor = Color(style.darkHex)
         val mainTextColor = if (isDark) Color.White else Color(0xFF121C18)
         val subTextColor = if (isDark) Color.White.copy(alpha = 0.78f) else Color(0xFF5A6862)
         val todayBgColor = if (isDark) Color.White.copy(alpha = 0.22f) else headerColor
@@ -104,7 +105,7 @@ class MediumWeekWidget : GlanceAppWidget() {
                                     style = TextStyle(
                                         color = when {
                                             isToday -> ColorProvider(Color.White)
-                                            idx == 6 -> ColorProvider(if (isDark) Color(0xFFFFB4A2) else Color(0xFFD94A38))
+                                            idx == 6 -> ColorProvider(if (isDark) Color(0xFFFFEBA8) else darkColor)
                                             else -> ColorProvider(subTextColor)
                                         },
                                         fontSize = (10f * scale).sp

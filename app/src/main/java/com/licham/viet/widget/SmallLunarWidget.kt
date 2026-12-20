@@ -48,6 +48,7 @@ class SmallLunarWidget : GlanceAppWidget() {
         val outerBg = if (isDark) Color(style.bgHex) else SheetWhite
         val primaryInk = if (isDark) Color.White else InkDark
         val accentColor = Color(style.primaryHex)
+        val darkColor = Color(style.darkHex)
 
         val monthYearText = String.format(
             Locale.getDefault(),
@@ -190,7 +191,7 @@ class SmallLunarWidget : GlanceAppWidget() {
                         Text(
                             text = lunarMonthDayText,
                             style = TextStyle(
-                                color = ColorProvider(accentColor),
+                                color = ColorProvider(darkColor),
                                 fontSize = (14f * scale).sp,
                                 fontWeight = FontWeight.Bold
                             ),
