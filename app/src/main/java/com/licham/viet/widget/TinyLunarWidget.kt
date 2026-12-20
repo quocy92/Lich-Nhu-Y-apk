@@ -40,7 +40,7 @@ class TinyLunarWidget : GlanceAppWidget() {
         val style = WidgetPrefsReader.read(context)
         val isDark = style.isDark
         val bgColor = if (style.bgPreset.ordinal == 0 && !isDark) {
-            Color(0xFFFFF4E0)
+            Color(0xFFFFFFFF)
         } else {
             Color(style.bgHex)
         }
