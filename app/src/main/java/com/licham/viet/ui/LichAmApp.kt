@@ -74,22 +74,13 @@ fun LichAmApp(repository: AppRepository) {
             "reburial", "move_altar", "setup_altar", "star_worship", "peace_prayer" -> {
                 navController.navigate("tool/good_days/Tất cả")
             }
-            "tu_vi", "tu_vi_chart", "astro_tu_vi", "daily_horoscope", "elder_sage" -> {
-                navController.navigate("tool/astro/tu_vi")
-            }
-            "numerology" -> navController.navigate("tool/astro/numerology")
-            "van_khan", "prayers", "life_prayers" -> navController.navigate("tool/astro/van_khan")
-            "age_compatibility" -> navController.navigate("tool/astro/compatibility")
+            "van_khan", "prayers", "life_prayers" -> navController.navigate("tool/van_khan")
             else -> when {
                 route.startsWith("good_days") -> {
                     val purpose = route.substringAfter(":", "Tất cả")
                     navController.navigate("tool/good_days/$purpose")
                 }
-                route.startsWith("feng_shui") -> {
-                    val title = route.substringAfter(":", "")
-                    navController.navigate("tool/feng_shui/$title")
-                }
-                else -> navController.navigate("tool/astro/$route")
+                else -> navController.navigate("tool/van_khan")
             }
         }
     }
@@ -159,18 +150,10 @@ fun LichAmApp(repository: AppRepository) {
                     onBack = { navController.popBackStack() }
                 )
             }
-            composable("tool/astro/{section}") { backStack ->
-                when (backStack.arguments?.getString("section")) {
-                    "van_khan", "prayers", "life_prayers" -> VanKhanScreen(
-                        onBack = { navController.popBackStack() }
-                    )
-                    "tu_vi", "tu_vi_chart", "astro_tu_vi", "daily_horoscope", "elder_sage" -> VanKhanScreen(
-                        onBack = { navController.popBackStack() }
-                    )
-                    else -> VanKhanScreen(
-                        onBack = { navController.popBackStack() }
-                    )
-                }
+            composable("tool/van_khan") {
+                VanKhanScreen(
+                    onBack = { navController.popBackStack() }
+                )
             }
         }
     }
