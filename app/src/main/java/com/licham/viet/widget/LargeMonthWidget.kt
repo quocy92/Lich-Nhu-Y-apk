@@ -42,14 +42,14 @@ class LargeMonthWidget : GlanceAppWidget() {
         val dayLabels = listOf("Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy", "CN")
 
         val style = WidgetPrefsReader.read(context)
-        val bgColor = Color(style.bgPreset.bgHex)
-        val isDark = style.bgPreset.isDarkSurface
-        val headerColor = Color(style.accentPreset.primaryHex)
+        val isDark = style.isDark
+        val bgColor = Color(style.bgHex)
+        val headerColor = Color(style.primaryHex)
         val mainTextColor = if (isDark) Color.White else Color(0xFF121C18)
         val subTextColor = if (isDark) Color.White.copy(alpha = 0.72f) else Color(0xFF6B7B74)
         val todayBgColor = if (isDark) Color.White.copy(alpha = 0.24f) else headerColor
         val sundayColor = if (isDark) Color(0xFFFFB4A2) else Color(0xFFD94A38)
-        val scale = style.fontScale.coerceIn(0.85f, 1.15f)
+        val scale = style.fontScale.coerceIn(0.85f, 1.30f)
 
         provideContent {
             Column(
