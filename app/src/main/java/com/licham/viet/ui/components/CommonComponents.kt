@@ -39,7 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.licham.viet.data.LunarCalendarEngine
 import com.licham.viet.ui.theme.CoralAlert
 import com.licham.viet.ui.theme.EmeraldDark
 import com.licham.viet.ui.theme.EmeraldPrimary
@@ -210,8 +209,7 @@ fun MonthlyCalendarGrid(
                     val cellIdx = rowStart + col
                     val dayNum = cellIdx - leadingBlanks + 1
                     if (dayNum in 1..daysInMonth) {
-                        val cellDate = currentMonth.atDay(dayNum)
-                        val details = LunarCalendarEngine.getDayDetails(cellDate)
+                        val cellDate = currentMonth.atDay(dayNum)                       
                         val isSelected = cellDate == selectedDate
                         val isToday = cellDate == today
                         val lunarText = if (details.lunarDate.day == 1) {
