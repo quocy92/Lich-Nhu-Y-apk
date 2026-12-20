@@ -24,7 +24,6 @@ import com.licham.viet.ui.screens.DayDetailScreen
 import com.licham.viet.ui.screens.EventsScreen
 import com.licham.viet.ui.screens.GoodDaysFinderScreen
 import com.licham.viet.ui.screens.HomeScreen
-import com.licham.viet.ui.screens.TuViChartScreen
 import com.licham.viet.ui.screens.VanKhanScreen
 import java.time.LocalDate
 
@@ -167,12 +166,10 @@ fun LichAmApp(repository: AppRepository) {
                     "van_khan", "prayers", "life_prayers" -> VanKhanScreen(
                         onBack = { navController.popBackStack() }
                     )
-                    "tu_vi", "tu_vi_chart", "astro_tu_vi", "daily_horoscope", "elder_sage" -> TuViChartScreen(
-                        repository = repository,
+                    "tu_vi", "tu_vi_chart", "astro_tu_vi", "daily_horoscope", "elder_sage" -> VanKhanScreen(
                         onBack = { navController.popBackStack() }
                     )
-                    else -> TuViChartScreen(
-                        repository = repository,
+                    else -> VanKhanScreen(
                         onBack = { navController.popBackStack() }
                     )
                 }
