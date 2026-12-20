@@ -30,10 +30,7 @@ import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -69,7 +66,6 @@ import com.licham.viet.data.LunarCalendarEngine
 import com.licham.viet.ui.components.MonthlyCalendarGrid
 import com.licham.viet.ui.components.SectionHeader
 import com.licham.viet.ui.theme.CoralAlert
-import com.licham.viet.ui.theme.EmeraldPrimary
 import com.licham.viet.ui.theme.GoldAccent
 import java.io.File
 import java.time.LocalDate
@@ -92,6 +88,7 @@ fun HomeScreen(
 ) {
     val selectedDate = repository.selectedDate
     val details = remember(selectedDate) { LunarCalendarEngine.getDayDetails(selectedDate) }
+
     val wallpaperMode = repository.currentWallpaperMode
     val customPath = repository.appWallpaperCustomPath
     val customBitmap = remember(wallpaperMode, customPath) {
@@ -108,7 +105,6 @@ fun HomeScreen(
 
     var showMonthCalendar by remember { mutableStateOf(false) }
     var visibleMonth by remember(selectedDate) { mutableStateOf(YearMonth.from(selectedDate)) }
-    var aiAnswer by remember { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     val quickTools = remember {
         listOf(
@@ -674,28 +670,14 @@ fun HomeScreen(
                                             text = item.lunarLabel,
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        
-                            )
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
-    }
-
-    if (aiAnswer != null) {
-        AlertDialog(
-            onDismissRequest = { aiAnswer = null },
-            title = { Text("Lời khuyên từ Tử Vi Gia") },
-            text = { Text(aiAnswer ?: "") },
-            confirmButton = {
-                Button(
-                    onClick = { aiAnswer = null },
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
-                ) {
-                    Text("Đã hiểu")
-                }
-            }
-        )
     }
 }
