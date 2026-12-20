@@ -167,4 +167,19 @@ fun LichAmApp(repository: AppRepository) {
                     "van_khan", "prayers", "life_prayers" -> VanKhanScreen(
                         onBack = { navController.popBackStack() }
                     )
-                    "tu_vi", "tu_vi_chart", "astro_tu_vi", "daily_horoscope", "elder_sage
+                    "tu_vi", "tu_vi_chart", "astro_tu_vi", "daily_horoscope", "elder_sage" -> TuViChartScreen(
+                        repository = repository,
+                        onBack = { navController.popBackStack() }
+                    )
+                    else -> TuViChartScreen(
+                        repository = repository,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+            }
+        }
+    }
+}
+```[cite: 6, 12]
+
+Nếu bạn có tạo thêm file mới tên `LichAm.kt` thì nên xóa hoặc giữ đúng tên `LichAmApp.kt` để khớp với lời gọi trong `MainActivity.kt`[cite: 3, 6].
