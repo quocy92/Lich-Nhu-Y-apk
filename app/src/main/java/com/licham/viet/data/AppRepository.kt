@@ -293,8 +293,7 @@ class AppRepository(context: Context) {
         }
     }
 
-    private fun scheduleEventReminder(event: CustomEvent) {
-        val lunar = LunarCalendarEngine.convertSolar2Lunar(event.solarDate)
+    private fun scheduleEventReminder(event: CustomEvent) {       
         val dateText = if (event.isLunar) {
             "${lunar.day}/${lunar.month}/${lunar.year} ÂL (${event.solarDate.dayOfMonth}/${event.solarDate.monthValue}/${event.solarDate.year} DL)"
         } else {
