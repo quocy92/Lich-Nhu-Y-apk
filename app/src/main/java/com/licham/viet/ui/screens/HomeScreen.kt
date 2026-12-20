@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -93,10 +92,6 @@ fun HomeScreen(
 ) {
     val selectedDate = repository.selectedDate
     val details = remember(selectedDate) { LunarCalendarEngine.getDayDetails(selectedDate) }
-    val zodiacSign = remember(selectedDate) {
-        LunarCalendarEngine.calculateWesternZodiac(selectedDate.dayOfMonth, selectedDate.monthValue)
-    }
-
     val wallpaperMode = repository.currentWallpaperMode
     val customPath = repository.appWallpaperCustomPath
     val customBitmap = remember(wallpaperMode, customPath) {
