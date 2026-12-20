@@ -247,4 +247,290 @@ class AppRepository(context: Context) {
         customEvents.forEach { ev ->
             val obj = JSONObject().apply {
                 put("id", ev.id)
-                put
+                put("title", ev.title)
+                put("solarEpochDay", ev.solarDate.toEpochDay())
+                put("category", ev.category.name)
+                put("note", ev.note)
+                put("isLunar", ev.isLunar)
+            }
+            array.put(obj)
+        }
+        prefs.edit().putString(KEY_CUSTOM_EVENTS_JSON, array.toString()).commit()
+    }
+
+    private fun loadSavedEvents() {
+        val raw = safeGetString(KEY_CUSTOM_EVENTS_JSON, "")
+        if (raw.isBlank()) return
+        runCatching {
+            val array = JSONArray(raw)
+            val loaded = mutableListOf<CustomEvent>()
+            for (i in 0 until array.length()) {
+                val obj = array.optJSONObject(i) ?: continue
+                val id = obj.optString("id").ifBlank { UUID.randomUUID().toString() }
+                val title = obj.optString("title").trim()
+                if (title.isBlank()) continue
+                val epochDay = obj.optLong("solarEpochDay", LocalDate.now().toEpochDay())
+                val solar = LocalDate.ofEpochDay(epochDay)
+                val catName = obj.optString("category", EventCategory.CA_NHAN.name)
+                val category = EventCategory.entries.firstOrNull { it.name == catName }
+                    ?: EventCategory.CA_NHAN
+                val note = obj.optString("note", "")
+                val isLunar = obj.optBoolean("isLunar", false)
+                loaded.add(
+                    CustomEvent(
+                        id = id,
+                        title = title,
+                        solarDate = solar,
+                        date = solar,
+                        category = category,
+                        note = note,
+                        isLunar = isLunar
+                    )
+                )
+            }
+            customEvents.clear()
+            customEvents.addAll(loaded)
+        }
+    }
+
+    private fun scheduleEventReminder(event: CustomEvent) {
+        val lunar = LunarCalendarEngine.convertSolar2Lunar(event.solarDate)
+        val dateText = if (event.isLunar) {
+            "${lunar.day}/${lunar.month}/${lunar.year} ÂL (${event.solarDate.dayOfMonth}/${event.solarDate.monthValue}/${event.solarDate.year} DL)"
+        } else {
+            "${event.solarDate.dayOfMonth}/${event.solarDate.monthValue}/${event.solarDate.year} DL (${lunar.day}/${lunar.month} ÂL)"
+        }
+        val body = if (event.note.isNotBlank()) "$dateText • ${event.note}" else "Ngày $dateText"
+
+        runCatching {
+            EventReminderScheduler.scheduleReminder(
+                context = appContext,
+                notificationId = event.id.hashCode(),
+                triggerAt = event.solarDate.atTime(7, 30),
+                title = "Nhắc ${event.category.label}: ${event.title}",
+                message = body
+            )
+        }
+    }
+
+    fun resyncAllReminders() {
+        loadSavedEvents()
+        val today = LocalDate.now()
+        customEvents
+            .filter { !it.solarDate.isBefore(today) }
+            .forEach { scheduleEventReminder(it) }
+    }
+
+    fun updateTheme(value: Any) {
+        val raw = when (value) {
+            is ThemePreference -> value.name
+            is String -> value
+            else -> value.toString()
+        }
+        themePreference = raw
+        prefs.edit().putString(KEY_THEME_PREFERENCE, raw).commit()
+        refreshWidgetsSafely()
+    }
+
+    fun updateThemePreference(value: String) = updateTheme(value)
+
+    fun updateAppColorPreset(value: Any) {
+        val index = when (value) {
+            is AppColorPreset -> value.ordinal
+            is Int -> value
+            else -> AppColorPreset.CRIMSON.ordinal
+        }
+        appColorPreset = index
+        prefs.edit().putInt(KEY_COLOR_PRESET, index).commit()
+        refreshWidgetsSafely()
+    }
+
+    fun setColorPreset(value: Int) = updateAppColorPreset(value)
+
+    fun updateAppBgPreset(value: Any) {
+        val index = when (value) {
+            is AppBgPreset -> value.ordinal
+            is Int -> value
+            else -> 0
+        }
+        appBgPreset = index
+        prefs.edit().putInt(KEY_BG_PRESET, index).commit()
+        refreshWidgetsSafely()
+    }
+
+    fun setBgPreset(value: Int) = updateAppBgPreset(value)
+
+    fun updateAppWallpaperMode(mode: AppWallpaperMode) {
+        appWallpaperMode = mode.name
+        prefs.edit().putString(KEY_WALLPAPER_MODE, mode.name).commit()
+    }
+
+    fun updateCustomWallpaperPath(path: String) {
+        appWallpaperCustomPath = path
+        appWallpaperMode = AppWallpaperMode.CUSTOM.name
+        prefs.edit()
+            .putString(KEY_WALLPAPER_CUSTOM_PATH, path)
+            .putString(KEY_WALLPAPER_MODE, AppWallpaperMode.CUSTOM.name)
+            .commit()
+    }
+
+    fun clearCustomWallpaper() {
+        WallpaperStorage.clearCustom(appContext)
+        appWallpaperCustomPath = ""
+        if (currentWallpaperMode == AppWallpaperMode.CUSTOM) {
+            updateAppWallpaperMode(AppWallpaperMode.NONE)
+        } else {
+            prefs.edit().putString(KEY_WALLPAPER_CUSTOM_PATH, "").commit()
+        }
+    }
+
+    fun updateAppFontScale(value: Float) {
+        val clamped = value.coerceIn(0.85f, 1.35f)
+        appFontScale = clamped
+        prefs.edit().putFloat(KEY_FONT_SCALE, clamped).commit()
+        refreshWidgetsSafely()
+    }
+
+    fun setFontScale(value: Float) = updateAppFontScale(value)
+
+    fun updateWidgetBgPreset(value: Any) {
+        widgetBgPreset = 0
+        prefs.edit().putInt(KEY_WIDGET_BG_PRESET, 0).commit()
+        refreshWidgetsSafely()
+    }
+
+    fun updateWidgetFontScale(value: Float) {
+        val clamped = value.coerceIn(0.85f, 1.35f)
+        widgetFontScale = clamped
+        prefs.edit().putFloat(KEY_WIDGET_FONT_SCALE, clamped).commit()
+        refreshWidgetsSafely()
+    }
+
+    fun updateShowCanChiOnWidget(enabled: Boolean) {
+        showCanChiOnWidget = enabled
+        prefs.edit().putBoolean(KEY_SHOW_CAN_CHI, enabled).commit()
+        refreshWidgetsSafely()
+    }
+
+    fun updateShowEventsOnWidget(enabled: Boolean) {
+        showEventsOnWidget = enabled
+        prefs.edit().putBoolean(KEY_SHOW_EVENTS, enabled).commit()
+        refreshWidgetsSafely()
+    }
+
+    fun toggleSavedDate(date: LocalDate) {
+        if (savedDates.contains(date)) {
+            savedDates.remove(date)
+        } else {
+            savedDates.add(date)
+        }
+    }
+
+    fun addEvent(
+        title: String,
+        solarDate: LocalDate = selectedDate,
+        category: EventCategory = EventCategory.CA_NHAN,
+        note: String = "",
+        date: LocalDate = solarDate,
+        isLunar: Boolean = false
+    ) {
+        if (title.isBlank()) return
+        val resolvedDate = if (date != solarDate) date else solarDate
+        val newEvent = CustomEvent(
+            title = title.trim(),
+            solarDate = resolvedDate,
+            date = resolvedDate,
+            category = category,
+            note = note.trim(),
+            isLunar = isLunar
+        )
+        customEvents.add(newEvent)
+        persistEvents()
+        scheduleEventReminder(newEvent)
+    }
+
+    fun addEvent(
+        title: String,
+        isLunar: Boolean,
+        dateOrSolar: Any,
+        category: EventCategory = EventCategory.CA_NHAN,
+        note: String = ""
+    ) {
+        val resolvedDate = when (dateOrSolar) {
+            is LocalDate -> dateOrSolar
+            is String -> runCatching { LocalDate.parse(dateOrSolar) }.getOrDefault(selectedDate)
+            else -> selectedDate
+        }
+        addEvent(
+            title = title,
+            solarDate = resolvedDate,
+            category = category,
+            note = note,
+            date = resolvedDate,
+            isLunar = isLunar
+        )
+    }
+
+    fun removeEvent(id: String) {
+        val targets = customEvents.filter { it.id == id }
+        targets.forEach { ev ->
+            runCatching {
+                EventReminderScheduler.cancelReminder(appContext, ev.id.hashCode())
+            }
+        }
+        customEvents.removeAll { it.id == id }
+        persistEvents()
+    }
+
+    fun drawFortune(): QueResult {
+        val idx = ((selectedDate.dayOfYear + gieoQueStreak) % fortunePool.size + fortunePool.size) % fortunePool.size
+        val result = fortunePool[idx]
+        lastQueResult = result
+        gieoQueStreak += 1
+        prefs.edit().putInt(KEY_GIEO_QUE_STREAK, gieoQueStreak).apply()
+        return result
+    }
+
+    fun resetAllData() {
+        customEvents.forEach { ev ->
+            runCatching {
+                EventReminderScheduler.cancelReminder(appContext, ev.id.hashCode())
+            }
+        }
+        WallpaperStorage.clearCustom(appContext)
+        savedDates.clear()
+        customEvents.clear()
+        selectedDate = LocalDate.now()
+        lastQueResult = null
+        gieoQueStreak = 0
+        prefs.edit().clear().commit()
+        themePreference = ThemePreference.DEFAULT.name
+        appColorPreset = AppColorPreset.CRIMSON.ordinal
+        appBgPreset = 0
+        appWallpaperMode = AppWallpaperMode.NONE.name
+        appWallpaperCustomPath = ""
+        appFontScale = 1.0f
+        widgetBgPreset = 0
+        widgetFontScale = 1.0f
+        showCanChiOnWidget = true
+        showEventsOnWidget = true
+        prefs.edit().putInt(KEY_COLOR_PRESET, AppColorPreset.CRIMSON.ordinal).commit()
+        refreshWidgetsSafely()
+    }
+
+    companion object {
+        const val PREFS_NAME = "lich_nhu_y_prefs"
+        const val KEY_THEME_PREFERENCE = "theme_preference"
+        const val KEY_COLOR_PRESET = "color_preset"
+        const val KEY_BG_PRESET = "bg_preset"
+        const val KEY_WALLPAPER_MODE = "wallpaper_mode"
+        const val KEY_WALLPAPER_CUSTOM_PATH = "wallpaper_custom_path"
+        const val KEY_FONT_SCALE = "font_scale"
+        const val KEY_WIDGET_BG_PRESET = "widget_bg_preset"
+        const val KEY_WIDGET_FONT_SCALE = "widget_font_scale"
+        const val KEY_SHOW_CAN_CHI = "show_can_chi"
+        const val KEY_SHOW_EVENTS = "show_events"
+        const val KEY_GIEO_QUE_STREAK = "gieo_que_streak"
+        const val KEY_CUSTOM_EVENTS_JSON = "custom_events_json"
+    }
+}
