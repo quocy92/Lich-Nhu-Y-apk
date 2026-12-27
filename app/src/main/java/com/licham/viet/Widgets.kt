@@ -69,7 +69,7 @@ abstract class LichWidget(private val cols: Int, private val rows: Int) : Glance
     }
 
     @Composable
-    private fun MonthGrid(today: LocalDate) {
+    private fun ColumnScope.MonthGrid(today: LocalDate) {
         val first = today.withDayOfMonth(1)
         val offset = first.dayOfWeek.value - 1
         val weeks = (offset + first.lengthOfMonth() + 6) / 7
